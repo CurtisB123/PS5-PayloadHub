@@ -47,6 +47,20 @@ def fetch_releases(repo, *, preview=False, pinned_tag=None):
     with urlopen(Request(url, headers=headers), timeout=30) as response:
         return json.load(response)
 
+def supports_target(release):
+    """Require a positive, explicit firmware declaration, not a passing mention."""
+    notes = release.get("body") or ""
+    if re.search(r"(?i)(unsupported|incompatible|not supported|untested|not tested|broken|crash|does not support|except|excluding|not compatible|no support|no longer supports)", notes):
+        return False
+    label = r"(?:supported (?:firmwares?|fw)|(?:supports?|compatible with) (?:ps5 )?(?:firmwares?|fw)|(?:firmware|fw) support)"
+    target = r"14\.(?:10|xx|x)|14\.00\s*(?:-|–|—|to)\s*14\.42"
+    for line in notes.splitlines():
+        line = line.strip(" \t-*#").replace("**", "").replace(chr(96), "")
+        match = re.fullmatch(label + r"\s*:?\s+([0-9.xX, –—\-to]+)", line, re.I)
+        if match and any(re.fullmatch(target, v.strip(), re.I) for v in match[1].split(",")):
+            return True
+    return False
+
 def build_entry(source, release):
     if release.get("draft") or (release.get("prerelease") and not source.get("allow_preview")):
         raise ValueError("Not an approved release channel")
@@ -58,6 +72,12 @@ def build_entry(source, release):
     if source.get("notes_pattern") and not re.search(
             source["notes_pattern"], release.get("body") or "", re.IGNORECASE):
         raise ValueError("Compatibility evidence missing; review release notes")
+    if source.get("update_policy") == "auto":
+        if not re.fullmatch(r"[vV]?\d+(?:\.\d+)*", tag) or re.search(
+                r"(?i)alpha|beta|nightly|preview|experimental|test build|\brc\d*", release.get("name") or ""):
+            raise ValueError("Expected stable release")
+        if not supports_target(release):
+            raise ValueError("No explicit firmware support")
     matches = [a for a in release["assets"]
                if re.fullmatch(source["asset_pattern"], a["name"], re.IGNORECASE)
                and a["name"].lower().endswith(".elf") and a.get("size", 0) > 0
@@ -85,7 +105,7 @@ def build_entry(source, release):
     }
 
 def select_release(source, response):
-    if source.get("pinned_tag") or not source.get("allow_preview"):
+    if not isinstance(response, list):
         return response
     # Preview sources may publish a ZIP-only release: choose the newest eligible ELF.
     for release in sorted(response, key=lambda r: r.get("published_at") or "", reverse=True):
@@ -94,11 +114,16 @@ def select_release(source, response):
             return release
         except (ValueError, KeyError, TypeError):
             continue
-    raise ValueError("No eligible preview ELF in recent releases")
+    raise ValueError("No eligible ELF in recent releases")
 
 def choose_entry(source, release, existing):
     entry = build_entry(source, release)
     if existing:
+        if source.get("update_policy") == "auto":
+            def version(value):
+                return tuple(map(int, value.lstrip("vV").split(".")))
+            if version(entry["version"]) < version(existing["version"]):
+                raise ValueError("Refusing version downgrade")
         if entry["last_update"] < existing["last_update"]:
             raise ValueError("Refusing an older published release")
         if entry["version"] == existing["version"] and entry["checksum"] != existing["checksum"]:
@@ -118,8 +143,12 @@ def main():
     missing = []
     for source in sources:
         key = source["id"]
+        if source.get("hold") is True and key in old:
+            entries.append(old[key])
+            print(f"{key}: held at {old[key]['version']}")
+            continue
         try:
-            response = fetch_releases(source["repo"], preview=bool(source.get("allow_preview")), pinned_tag=source.get("pinned_tag"))
+            response = fetch_releases(source["repo"], preview=bool(source.get("allow_preview") or source["update_policy"] == "auto"), pinned_tag=source.get("pinned_tag"))
             entry = choose_entry(source, select_release(source, response), old.get(key))
             entries.append(entry)
             print(f"{key}: {entry['version']}")

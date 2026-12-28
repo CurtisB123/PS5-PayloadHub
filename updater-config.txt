@@ -1,3 +1,3 @@
 # Installed catalogue IDs only. Payload Manager handles its own updates.
 mode = only
-only = kstuff-ng-p2k kstuff-ng-14xx ps5debug-ng ftpsrv websrv ps5-plmgr-autoupdate nexhen vicefx vicetuner elnino-autoloader shadowmountplus garlic-savemgr ps5-dump-forge
+only = kstuff-ng-p2k kstuff-ng-14xx ps5debug-ng ftpsrv websrv ps5-plmgr-autoupdate nexhen vicefx vicetuner elnino-autoloader shadowmountplus garlic-savemgr ps5-dump-forge gtm-1003

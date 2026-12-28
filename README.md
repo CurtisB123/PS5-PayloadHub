@@ -39,19 +39,19 @@ PayloadHub uses Payload Manager's separate `icons.json` catalogue, with stable k
 
 ## Automatic updates on the console
 
-Use Payload Manager 0.6.5+ with the Payload API enabled. Wait for the generated config to include both Kstuff IDs and ShadowMountPlus and for the feed to show [FW 14.10] entries. Replace the local config at `/data/ps5-plmgr-autoupdate/config.txt` with [updater-config.txt](updater-config.txt) once. Keep Payload Updater last in autoload. It updates installed source-linked IDs on next launch and does not install missing items. Payload Manager handles its own updates. Avoid duplicate IDs from other sources.
+Use Payload Manager 0.6.5+ with the Payload API enabled. Wait for the generated config to include both Kstuff IDs and ShadowMountPlus and for the feed to show [Target 14.10] entries. Replace the local config at `/data/ps5-plmgr-autoupdate/config.txt` with [updater-config.txt](updater-config.txt) once. Keep Payload Updater last in autoload. It updates installed source-linked IDs on next launch and does not install missing items. Payload Manager handles its own updates. Avoid duplicate IDs from other sources.
 
 See [Payload Updater upstream documentation](https://github.com/Knutwurst/ps5-plmgr-autoupdate).
 
 ## Firmware checks and rollback
 
-For all stable channels, the generator checks the 20 most recent releases in publication order. It requires a stable numeric tag and an explicit support line such as “Supported firmware: 14.00, 14.10”, “Supported FW: 14.xx” or “Firmware support: 14.00–14.42”. Unrecognised wording or warnings can cause a release to be skipped. This is a release-note filter, not hardware testing. Only previously matched builds are retained on failure. An empty first scan leaves the previous feed and config unchanged. The label indicates release-note evidence only. ZIP-only releases cannot be installed.
+The generator checks the 20 most recent releases per curated source. Missing firmware notes are allowed. It skips recognised incompatible firmware lists, ranges and explicit exclusions. The target label identifies the intended console and does not certify compatibility. Unusual wording can escape detection. Game-specific checks still apply. Only standalone ELF releases qualify.
 
 To pause a utility, set `"hold": true` on its source in `sources.json`. This freezes the published entry. For rollback, also restore that entry from a known-good revision of `payloads.json` with its original checksum. Reinstall manually on affected consoles. Remove the hold when ready to resume. Removing a source does not uninstall local files. The console config is a local copy and must be updated separately if the allowlist changes.
 
 ## Automatic catalogue refresh
 
-The workflow checks GitHub stable releases every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
+The workflow checks GitHub stable releases every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on recognised firmware conflicts, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
 
 Edit `sources.json` to add or adjust payloads. Stable IDs must stay unchanged. Run `python3 -m unittest -v test_generate` before changing the workflow; `python3 generate.py` refreshes the catalogue. A GitHub token is optional for local runs and injected by Actions for API rate limits. No personal token is required.
 

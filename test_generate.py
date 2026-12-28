@@ -13,7 +13,7 @@ class CatalogueTests(unittest.TestCase):
         asset = dict(self.release["assets"][0], name="ftpsrv-ps5.elf",
                      browser_download_url="https://github.com/" + source["repo"] + "/releases/download/v1.07/ftpsrv-ps5.elf")
         good = dict(self.release, assets=[asset], body="Supported firmware: 14.00, 14.10")
-        for change in [dict(body="Fix for 14.10"), dict(body="Supported FW: 14.11"),
+        for change in [dict(body="Requires firmware 14.11"), dict(body="Supported FW: 14.11"),
                        dict(body="Supported FW: 14.10\nBroken on 14.10"),
                        dict(tag_name="v2-test1"), dict(prerelease=True), dict(name="Beta")]:
             bad = dict(good, published_at="2027-01-01T00:00:00Z", **change)
@@ -49,10 +49,12 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(entry["filename"], "kstuff-14xx.elf")
         self.assertEqual(entry["id"], self.old["id"])
 
-    def test_missing_firmware_note_rejected(self):
-        self.release["body"] = "Supports older firmware"
-        with self.assertRaises(ValueError):
-            build_entry(self.echo, self.release)
+    def test_optional_firmware_notes(self):
+        for body in (None, "", "Fix for 14.10", "Fixed crash in settings", "Supported FW: 14.xx"):
+            build_entry(self.echo, dict(self.release, body=body))
+        for body in ("14.10 unsupported", "FW 14.11+", "Minimum firmware: 14.42", "Supported FW: 1.00-13.60"):
+            with self.assertRaises(ValueError):
+                build_entry(self.echo, dict(self.release, body=body))
 
     def test_missing_digest_rejected(self):
         self.release["assets"][1]["digest"] = None

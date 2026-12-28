@@ -48,25 +48,44 @@ def fetch_releases(repo, *, preview=False, pinned_tag=None):
         return json.load(response)
 
 def supports_target(release):
-    """Require a positive, explicit firmware declaration, not a passing mention."""
-    notes = release.get("body") or ""
-    if re.search(r"(?i)(unsupported|incompatible|not supported|untested|not tested|broken|crash|does not support|except|excluding|not compatible|no support|no longer supports)", notes):
-        return False
-    label = r"(?:supports?|(?:supported (?:firmwares?|fw)|(?:supports?|compatible with) (?:ps5 )?(?:firmwares?|fw)|(?:firmware|fw) support))"
-    def includes_target(value):
-        if re.fullmatch(r"14\.(10|xx?)", value, re.I):
-            return True
-        span = re.fullmatch(r"(\d+)\.(\d{2})\s*(?:-|–|—|to)\s*(\d+)\.(\d{2})", value, re.I)
-        if not span:
+    """Curated sources are eligible unless release metadata contradicts 14.10."""
+    target = (14, 10)
+    firmware = r"(\d{1,2})\.(\d{2})"
+    family = r"\b14\.(?:10|xx?)\b"
+    negative = r"(?:unsupported|not supported|incompatible|not compatible|broken|does not work|no longer supported|dropped support|does not support|except|excluding|no support)"
+    for raw in (release.get("name") or "", *(release.get("body") or "").splitlines()):
+        line = raw.lower().strip(" #-*|\t").replace("**", "").replace(chr(96), "")
+        if re.search(negative + r".{0,32}" + family + "|" + family + r".{0,20}" + negative, line):
             return False
-        major, minor, end_major, end_minor = map(int, span.groups())
-        return (major, minor) <= (14, 10) <= (end_major, end_minor)
-    for line in notes.splitlines():
-        line = line.strip(" \t-*#").replace("**", "").replace(chr(96), "")
-        match = re.fullmatch(label + r"\s*:?\s+([0-9.xX, –—\-to]+)", line, re.I)
-        if match and any(includes_target(v.strip()) for v in match[1].split(",")):
-            return True
-    return False
+        bounds = re.search(r"(minimum|min\.?|requires?|maximum|max\.?|up to)\s*(?:ps5\s*)?(?:fw|firmware)\s*[:=]?\s*" + firmware, line)
+        if bounds:
+            limit = tuple(map(int, bounds.groups()[1:]))
+            if bounds[1].startswith(("max", "up")):
+                if target > limit:
+                    return False
+            elif target < limit:
+                return False
+        label = r"(?:supported (?:firmwares?|fw)|(?:firmware|fw) support|(?:supports?|compatible with) (?:ps5 )?(?:firmwares?|fw)|fw|firmware)"
+        listing = re.fullmatch(label + r"\s*:?\s*([0-9.x, +–—\-to]+?)(?: only)?[.]?", line)
+        if not listing:
+            continue
+        eligible = []
+        for value in re.split(r"\s*,\s*", listing[1].strip()):
+            span = re.fullmatch(firmware + r"\s*(?:-|–|—|to)\s*" + firmware, value)
+            if span:
+                a, b, c, d = map(int, span.groups())
+                eligible.append((a, b) <= target <= (c, d))
+            elif re.fullmatch(firmware + r"\+?", value):
+                number = tuple(map(int, value.rstrip("+").split(".")))
+                eligible.append(number <= target if value.endswith("+") else number == target)
+            elif re.fullmatch(r"\d{1,2}\.xx?", value):
+                eligible.append(value.startswith("14."))
+            else:
+                break
+        else:
+            if eligible and not any(eligible):
+                return False
+    return True
 
 def version(source, tag):
     prefix = r"elnino-" if source["id"] == "elnino-autoloader" else ""
@@ -92,7 +111,7 @@ def build_entry(source, release):
                 r"(?i)alpha|beta|nightly|preview|experimental|test build|\brc\d*", release.get("name") or ""):
             raise ValueError("Expected stable release")
         if not supports_target(release):
-            raise ValueError("No explicit firmware support")
+            raise ValueError("Firmware conflict")
     matches = [a for a in release["assets"]
                if re.fullmatch(source["asset_pattern"], a["name"], re.IGNORECASE)
                and a["name"].lower().endswith(".elf") and a.get("size", 0) > 0
@@ -111,7 +130,7 @@ def build_entry(source, release):
     date.fromisoformat(published)
     return {
         "id": source["id"], "name": source["name"], "filename": asset["name"],
-        "url": url, "description": ("[FW 14.10] " if source["update_policy"] == "auto" else "") + source["description"], "version": tag,
+        "url": url, "description": ("[Target 14.10] " if source["update_policy"] == "auto" else "") + source["description"], "version": tag,
         "last_update": published, "category": source["category"],
         "checksum": digest[7:].lower(), "author": source["repo"].split("/")[0],
         "source": f"https://github.com/{source['repo']}",
@@ -159,7 +178,7 @@ def main():
         key = source["id"]
         if source["update_policy"] != "auto":
             continue
-        verified = key in old and old[key]["description"].startswith("[FW 14.10] ")
+        verified = key in old and old[key]["description"].startswith("[Target 14.10] ")
         if source.get("hold") is True:
             if verified:
                 entries.append(old[key])

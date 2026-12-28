@@ -1,0 +1,96 @@
+[
+  {
+    "id": "kstuff-ng-p2k",
+    "name": "Kstuff NG - Pharaoh2k",
+    "repo": "Pharaoh2k/kstuff-ng-p2k",
+    "asset_pattern": "kstuff-ng-p2k-[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Core",
+    "update_policy": "manual",
+    "description": "Unified build; verify 14.10 compatibility and never load alongside another kstuff.",
+    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42|1\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+  },
+  {
+    "id": "kstuff-ng-14xx",
+    "name": "Kstuff NG - EchoStretch (14.xx)",
+    "repo": "EchoStretch/kstuff-ng",
+    "asset_pattern": "kstuff-14xx\\.elf",
+    "category": "Core",
+    "update_policy": "manual",
+    "description": "14.xx asset only. Alternative to Pharaoh2k; never load both.",
+    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+  },
+  {
+    "id": "ps5debug-ng",
+    "name": "ps5debug-NG",
+    "repo": "Pharaoh2k/ps5debug-NG",
+    "asset_pattern": "ps5debug-NG_v[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Debugging",
+    "update_policy": "manual",
+    "description": "Remote debugger for supported tools; load on demand."
+  },
+  {
+    "id": "ftpsrv",
+    "name": "FTP Server",
+    "repo": "ps5-payload-dev/ftpsrv",
+    "asset_pattern": "ftpsrv-ps5\\.elf",
+    "category": "Networking",
+    "update_policy": "auto",
+    "description": "PS5 FTP server; use on a trusted local network."
+  },
+  {
+    "id": "websrv",
+    "name": "Web Server",
+    "repo": "ps5-payload-dev/websrv",
+    "asset_pattern": "websrv-ps5\\.elf",
+    "category": "Networking",
+    "update_policy": "auto",
+    "description": "PS5 web server; use on a trusted local network."
+  },
+  {
+    "id": "ps5-plmgr-autoupdate",
+    "name": "Payload Updater",
+    "repo": "Knutwurst/ps5-plmgr-autoupdate",
+    "asset_pattern": "ps5-plmgr-autoupdate_[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Utilities",
+    "update_policy": "auto",
+    "description": "Checks installed repository payloads via Payload Manager; configure an allowlist."
+  },
+  {
+    "id": "ps5-payload-manager",
+    "name": "Payload Manager",
+    "repo": "itsPLK/ps5-payload-manager",
+    "asset_pattern": "pldmgr_v[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Utilities",
+    "update_policy": "manual",
+    "description": "Official Payload Manager; update through the app."
+  },
+  {
+    "id": "nexhen",
+    "name": "nexHEN (PS5)",
+    "repo": "ItsJokerZz/nexHEN",
+    "asset_pattern": "nexHEN-PS5\\.elf",
+    "category": "Core",
+    "update_policy": "manual",
+    "description": "PS5-specific build; confirm firmware compatibility before use.",
+    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+  },
+  {
+    "id": "vicefx",
+    "name": "ViceFX for GTA VI",
+    "repo": "windystrife/ps5-vicefx",
+    "asset_pattern": "ps5-vicefx-[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Game tools",
+    "update_policy": "manual",
+    "description": "Only for supported game versions; known 14.10 frame-generation crash risk. Check release notes.",
+    "notes_pattern": "01\\.003\\.001"
+  },
+  {
+    "id": "vicetuner",
+    "name": "ViceTuner",
+    "repo": "HSgod/ViceTuner",
+    "asset_pattern": "ViceTuner_v[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Game tools",
+    "update_policy": "manual",
+    "description": "Review game version and firmware support before loading; avoid overlapping patches."
+  }
+]

@@ -1,2 +1,46 @@
-# PS5-PayloadHub
-Curated PS5 homebrew payload catalogue with automated release tracking and integrity checks.
+# PS5 PayloadHub
+
+A small, curated PS5 Payload Manager catalogue targeting the PS5 14.10 workflow. This community catalogue is not affiliated with the upstream developers or Sony. It links to original release assets; no binaries are redistributed.
+
+## Add to Payload Manager
+
+Settings → Manage Sources → Add Source:
+
+```
+https://raw.githubusercontent.com/CurtisB123/PS5-PayloadHub/main/payloads.json
+```
+
+Install a payload through the catalogue once to associate it with a stable ID and source. Locally imported ELF files won't acquire a source automatically. Remove old duplicate autoload entries before choosing a replacement.
+
+## Included payloads
+
+| Payload | Upstream | Update policy |
+|---|---|---|
+| Kstuff NG - Pharaoh2k | [Pharaoh2k/kstuff-ng-p2k](https://github.com/Pharaoh2k/kstuff-ng-p2k) | Manual review |
+| Kstuff NG - EchoStretch (14.xx) | [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) | Manual review |
+| ps5debug-NG | [Pharaoh2k/ps5debug-NG](https://github.com/Pharaoh2k/ps5debug-NG) | Manual review |
+| FTP Server | [ps5-payload-dev/ftpsrv](https://github.com/ps5-payload-dev/ftpsrv) | Allowlisted |
+| Web Server | [ps5-payload-dev/websrv](https://github.com/ps5-payload-dev/websrv) | Allowlisted |
+| Payload Updater | [Knutwurst/ps5-plmgr-autoupdate](https://github.com/Knutwurst/ps5-plmgr-autoupdate) | Allowlisted |
+| Payload Manager | [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) | Manual review |
+| nexHEN (PS5) | [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN) | Manual review |
+| ViceFX for GTA VI | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx) | Manual review |
+| ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Manual review |
+
+Only load one kstuff implementation. EchoStretch's source uses the 14.xx ELF, not the 13.60-and-earlier ELF. Review firmware and game-version compatibility before every core/mod update. Catalog inclusion is not a guarantee of runtime compatibility. ViceFX release notes describe a known frame generation crash risk on 14.10. Do not combine overlapping game modifications.
+
+## Automatic updates on the console
+
+Requires itsPLK Payload Manager 0.6.5+ with its Payload API enabled. Install Payload Updater from this catalogue and run it manually once. Review its log and copy [updater-config.txt](updater-config.txt) to `/data/ps5-plmgr-autoupdate/config.txt` before adding it to the end of your autoload sequence. Make sure the config has `mode = only` (not the upstream default `mode = all`). The allowlist contains the two network utilities and the updater itself. Run the updater manually first and check its log. New payload versions take effect on the next launch; it does not update Payload Manager itself. Manual-review exclusions are enforced by the updater's installed config, not by this catalogue.
+
+See [Payload Updater upstream documentation](https://github.com/Knutwurst/ps5-plmgr-autoupdate).
+
+## Automatic catalogue refresh
+
+The workflow checks GitHub stable releases every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
+
+Edit `sources.json` to add or adjust payloads. Stable IDs must stay unchanged. Run `python3 -m unittest -v test_generate` before changing the workflow; `python3 generate.py` refreshes the catalogue. A GitHub token is optional for local runs and injected by Actions for API rate limits. No personal token is required.
+
+BlackBox's current release is an EXFAT/ZIP package rather than an ELF; Pegasus DL's current native release is FFPFSC rather than an ELF. Neither is included here. Manage them via their supported installers/updaters. Other unverified or pre-release assets are intentionally omitted.
+
+All payloads remain subject to their respective upstream licences and are used at your own risk.

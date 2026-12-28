@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Generate an ELF-only Payload Manager catalogue from approved GitHub releases."""
+import json
+import os
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "sources.json"
+CATALOG = ROOT / "payloads.json"
+UPDATER_CONFIG = ROOT / "updater-config.txt"
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def validate_sources(sources):
+    ids = set()
+    for s in sources:
+        if not re.fullmatch(r"[a-z0-9._-]+", s["id"]) or s["id"] in ids:
+            raise ValueError(f"Invalid or duplicate ID: {s['id']}")
+        ids.add(s["id"])
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", s["repo"]):
+            raise ValueError("Invalid GitHub owner/repo")
+        if s["update_policy"] not in {"auto", "manual"}:
+            raise ValueError("Invalid update policy")
+        re.compile(s["asset_pattern"])
+        if s.get("notes_pattern"):
+            re.compile(s["notes_pattern"])
+
+def fetch_latest(repo):
+    headers = {"Accept": "application/vnd.github+json",
+               "User-Agent": "PS5-PayloadHub",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    with urlopen(Request(url, headers=headers), timeout=30) as response:
+        return json.load(response)
+
+def build_entry(source, release):
+    if release.get("draft") or release.get("prerelease"):
+        raise ValueError("Not a stable release")
+    tag = release["tag_name"]
+    if re.search(r"(?i)(?:alpha|beta|nightly|preview|(?:^|[.-])rc\d*)", tag):
+        raise ValueError("Unstable tag")
+    if source.get("notes_pattern") and not re.search(
+            source["notes_pattern"], release.get("body") or "", re.IGNORECASE):
+        raise ValueError("Compatibility evidence missing; review release notes")
+    matches = [a for a in release["assets"]
+               if re.fullmatch(source["asset_pattern"], a["name"], re.IGNORECASE)
+               and a["name"].lower().endswith(".elf") and a.get("size", 0) > 0
+               and a.get("state") == "uploaded"]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one approved ELF, found {len(matches)}")
+    asset = matches[0]
+    digest = asset.get("digest") or ""
+    if not re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest):
+        raise ValueError("Missing or invalid GitHub asset SHA-256")
+    url = asset["browser_download_url"]
+    prefix = f"https://github.com/{source['repo']}/releases/download/"
+    if not url.lower().startswith(prefix.lower()):
+        raise ValueError("Unexpected download source")
+    published = release["published_at"][:10]
+    date.fromisoformat(published)
+    return {
+        "id": source["id"], "name": source["name"], "filename": asset["name"],
+        "url": url, "description": source["description"], "version": tag,
+        "last_update": published, "category": source["category"],
+        "checksum": digest[7:].lower(), "author": source["repo"].split("/")[0],
+        "source": f"https://github.com/{source['repo']}",
+        "details_url": f"https://github.com/{source['repo']}#readme",
+    }
+
+def choose_entry(source, release, existing):
+    entry = build_entry(source, release)
+    if existing:
+        if entry["last_update"] < existing["last_update"]:
+            raise ValueError("Refusing an older published release")
+        if entry["version"] == existing["version"] and entry["checksum"] != existing["checksum"]:
+            raise ValueError("Existing release asset changed; manual review required")
+    return entry
+
+def write_text(path, content):
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(content, encoding="utf-8")
+    temp.replace(path)
+
+def main():
+    sources = read_json(CONFIG)
+    validate_sources(sources)
+    old = {item["id"]: item for item in read_json(CATALOG)["payloads"]} if CATALOG.exists() else {}
+    entries = []
+    missing = []
+    for source in sources:
+        key = source["id"]
+        try:
+            entry = choose_entry(source, fetch_latest(source["repo"]), old.get(key))
+            entries.append(entry)
+            print(f"{key}: {entry['version']}")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"::warning::{key}: {type(exc).__name__}; retaining prior catalogue entry",
+                  file=sys.stderr)
+            if key in old:
+                entries.append(old[key])
+            else:
+                missing.append(key)
+    if missing:
+        raise SystemExit("No last-known-good entry for: " + ", ".join(missing))
+    write_text(CATALOG, json.dumps({"name": "PS5 PayloadHub", "payloads": entries},
+                                  indent=2, ensure_ascii=False) + "\n")
+    allowed = " ".join(s["id"] for s in sources if s["update_policy"] == "auto")
+    write_text(UPDATER_CONFIG, "# Copy to /data/ps5-plmgr-autoupdate/config.txt after first run.\n"
+               "# Only these explicitly approved utilities receive unattended updates.\n"
+               "mode = only\nonly = " + allowed + "\n")
+
+if __name__ == "__main__":
+    main()

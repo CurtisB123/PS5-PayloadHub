@@ -1,0 +1,65 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+from generate import build_entry, choose_entry, validate_sources
+
+ROOT = Path(__file__).resolve().parent
+
+class CatalogueTests(unittest.TestCase):
+    def setUp(self):
+        self.sources = json.loads((ROOT / "sources.json").read_text())
+        self.seed = json.loads((ROOT / "payloads.json").read_text())["payloads"]
+        self.echo = next(s for s in self.sources if s["id"] == "kstuff-ng-14xx")
+        self.old = next(s for s in self.seed if s["id"] == "kstuff-ng-14xx")
+        self.release = {
+            "tag_name": "v1.07", "draft": False, "prerelease": False,
+            "published_at": "2026-12-28T00:00:00Z", "body": "Supports 14.10",
+            "assets": [
+                {"name": "kstuff.elf", "size": 100, "state": "uploaded",
+                 "digest": "sha256:" + "a" * 64, "browser_download_url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.07/kstuff.elf"},
+                {"name": "kstuff-14xx.elf", "size": 100, "state": "uploaded",
+                 "digest": "sha256:" + "b" * 64, "browser_download_url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.07/kstuff-14xx.elf"},
+            ],
+        }
+
+    def test_seed_matches_source_config(self):
+        validate_sources(self.sources)
+        self.assertEqual([s["id"] for s in self.sources], [p["id"] for p in self.seed])
+        for item in self.seed:
+            self.assertRegex(item["checksum"], r"^[0-9a-f]{64}$")
+            self.assertTrue(item["filename"].endswith(".elf"))
+
+    def test_correct_firmware_asset(self):
+        entry = build_entry(self.echo, self.release)
+        self.assertEqual(entry["filename"], "kstuff-14xx.elf")
+        self.assertEqual(entry["id"], self.old["id"])
+
+    def test_missing_firmware_note_rejected(self):
+        self.release["body"] = "Supports older firmware"
+        with self.assertRaises(ValueError):
+            build_entry(self.echo, self.release)
+
+    def test_missing_digest_rejected(self):
+        self.release["assets"][1]["digest"] = None
+        with self.assertRaises(ValueError):
+            build_entry(self.echo, self.release)
+
+    def test_prerelease_rejected(self):
+        self.release["prerelease"] = True
+        with self.assertRaises(ValueError):
+            build_entry(self.echo, self.release)
+
+    def test_same_version_changed_digest_rejected(self):
+        old = build_entry(self.echo, self.release)
+        self.release["assets"][1]["digest"] = "sha256:" + "c" * 64
+        with self.assertRaises(ValueError):
+            choose_entry(self.echo, self.release, old)
+
+    def test_unexpected_download_origin_rejected(self):
+        self.release["assets"][1]["browser_download_url"] = "https://example.org/kstuff-14xx.elf"
+        with self.assertRaises(ValueError):
+            build_entry(self.echo, self.release)
+
+if __name__ == "__main__":
+    unittest.main()

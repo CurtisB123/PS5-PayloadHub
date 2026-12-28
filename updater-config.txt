@@ -1,0 +1,4 @@
+# Copy to /data/ps5-plmgr-autoupdate/config.txt after first run.
+# Only these explicitly approved utilities receive unattended updates.
+mode = only
+only = ftpsrv websrv ps5-plmgr-autoupdate

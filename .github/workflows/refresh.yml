@@ -8,6 +8,7 @@ on:
     paths:
       - sources.json
       - generate.py
+      - refresh_icons.py
       - test_generate.py
       - .github/workflows/refresh.yml
 
@@ -29,12 +30,14 @@ jobs:
       - name: Refresh from original GitHub releases
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 generate.py
+        run: |
+          python3 generate.py
+          python3 refresh_icons.py
       - name: Commit catalogue changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add payloads.json updater-config.txt
+          git add payloads.json icons.json updater-config.txt
           if git diff --cached --quiet; then
             echo "No catalogue changes."
           else

@@ -3,6 +3,7 @@ import json
 import unittest
 from pathlib import Path
 from generate import build_entry, choose_entry, select_release, validate_sources
+from refresh_icons import valid_png_icon
 
 ROOT = Path(__file__).resolve().parent
 
@@ -59,6 +60,23 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(build_entry(source, self.release)["version"], "v1.07beta1")
         with self.assertRaises(ValueError):
             validate_sources([dict(source, update_policy="auto")])
+
+    def test_icon_catalogue(self):
+        icons = json.loads((ROOT / "icons.json").read_text())["icons"]
+        self.assertEqual(set(icons), {item["id"] for item in self.seed})
+        for entry in self.seed:
+            self.assertEqual(entry["icon_key"], entry["id"])
+            self.assertLessEqual(len(icons[entry["id"]].encode()), 12288)
+        self.assertTrue(valid_png_icon(icons["vicetuner"]))
+        self.assertFalse(valid_png_icon("data:image/png;base64,broken"))
+        self.assertFalse(valid_png_icon("https://example.org/icon.png"))
+
+    def test_preview_pin_cannot_jump_to_newer_test(self):
+        source = dict(self.echo, allow_preview=True, pinned_tag="v1.07-test1")
+        self.release["tag_name"] = "v1.07-test2"
+        self.release["prerelease"] = True
+        with self.assertRaises(ValueError):
+            build_entry(source, self.release)
 
     def test_preview_skips_zip_only_release(self):
         source = dict(self.echo, allow_preview=True)

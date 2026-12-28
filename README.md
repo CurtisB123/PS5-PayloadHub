@@ -28,10 +28,18 @@ Install a payload through the catalogue once to associate it with a stable ID an
 | ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Manual review |
 | ElNino WebKit Autoloader (Installer) | [eymenhuda/elnino-autoloader](https://github.com/eymenhuda/elnino-autoloader) | Manual review |
 | ShadowMountPlus (Preview) | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Manual review |
+| Garlic SaveMgr | [earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr) | Manual review |
+| ViceFX (14.10 Test 1) | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx/releases/tag/v1.1.3-test1) | Pinned; manual review |
 
 Only load one kstuff implementation. EchoStretch's source uses the 14.xx ELF, not the 13.60-and-earlier ELF. Review firmware and game-version compatibility before every core/mod update. Catalog inclusion is not a guarantee of runtime compatibility. ViceFX release notes describe a known frame generation crash risk on 14.10. Do not combine overlapping game modifications.
 
 ElNino is an installer, not a boot-list payload. Run it only when intentionally updating your WebKit autoloader. ShadowMountPlus explicitly opts in to beta releases with a matching standalone ELF; newer ZIP-only releases require upstream installation instructions. Neither is approved for automatic installation.
+
+The ViceFX test1 entry is deliberately pinned to the build intended for 14.00/14.10, not newer test builds. Do not load both ViceFX variants. Garlic SaveMgr is tracked from the original upstream; back up saves before updating.
+
+## Icons
+
+PayloadHub uses Payload Manager's separate `icons.json` catalogue, with stable keys for each payload. Developer-published ViceTuner and ViceFX PNGs are refreshed from their original GitHub icon catalogues; the official ElNino installer SVG is sourced from its upstream assets. Other icons are original PayloadHub SVGs. Upstream artwork remains credited to [HSgod](https://github.com/HSgod/ViceTuner) (GPL-3.0), [windystrife](https://github.com/windystrife/ps5-vicefx) (GPL-3.0), and [eymenhuda](https://github.com/eymenhuda/elnino-autoloader) (see upstream licence); no claim of ownership or endorsement is made. The copied upstream icons are distributed with the upstream GPL-3.0 [licence text](licenses/GPL-3.0.txt) and can be obtained in their original icon files in the linked repositories. Original icons remain as fallbacks if an upstream download fails. Clients may cache the icon catalogue for up to seven days.
 
 ## Automatic updates on the console
 

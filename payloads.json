@@ -1,5 +1,6 @@
 {
   "name": "PS5 PayloadHub",
+  "icons_url": "icons.json",
   "payloads": [
     {
       "id": "kstuff-ng-p2k",
@@ -13,7 +14,8 @@
       "checksum": "1f534836ca24a13cd904f239e2c197313e72277a782441e849c74e952f722b76",
       "author": "Pharaoh2k",
       "source": "https://github.com/Pharaoh2k/kstuff-ng-p2k",
-      "details_url": "https://github.com/Pharaoh2k/kstuff-ng-p2k#readme"
+      "details_url": "https://github.com/Pharaoh2k/kstuff-ng-p2k#readme",
+      "icon_key": "kstuff-ng-p2k"
     },
     {
       "id": "kstuff-ng-14xx",
@@ -27,7 +29,8 @@
       "checksum": "4774ca67f714d2ea2e26b7cd24f59ea949ecf51ecd3545908e84b903046df002",
       "author": "EchoStretch",
       "source": "https://github.com/EchoStretch/kstuff-ng",
-      "details_url": "https://github.com/EchoStretch/kstuff-ng#readme"
+      "details_url": "https://github.com/EchoStretch/kstuff-ng#readme",
+      "icon_key": "kstuff-ng-14xx"
     },
     {
       "id": "ps5debug-ng",
@@ -41,7 +44,8 @@
       "checksum": "a71392faca9a02439973f82daac72180f22a1bae1054b6f3d8dae81af22bddf1",
       "author": "Pharaoh2k",
       "source": "https://github.com/Pharaoh2k/ps5debug-NG",
-      "details_url": "https://github.com/Pharaoh2k/ps5debug-NG#readme"
+      "details_url": "https://github.com/Pharaoh2k/ps5debug-NG#readme",
+      "icon_key": "ps5debug-ng"
     },
     {
       "id": "ftpsrv",
@@ -55,7 +59,8 @@
       "checksum": "93a20d6279e41af4a3d7c5d19edfa7954711a30e6dee921f7a33f3e447ef2ab9",
       "author": "ps5-payload-dev",
       "source": "https://github.com/ps5-payload-dev/ftpsrv",
-      "details_url": "https://github.com/ps5-payload-dev/ftpsrv#readme"
+      "details_url": "https://github.com/ps5-payload-dev/ftpsrv#readme",
+      "icon_key": "ftpsrv"
     },
     {
       "id": "websrv",
@@ -69,7 +74,8 @@
       "checksum": "54730c867c6e1148536fdcb370e63a7762d989ea87b62488ad4caff64d43f263",
       "author": "ps5-payload-dev",
       "source": "https://github.com/ps5-payload-dev/websrv",
-      "details_url": "https://github.com/ps5-payload-dev/websrv#readme"
+      "details_url": "https://github.com/ps5-payload-dev/websrv#readme",
+      "icon_key": "websrv"
     },
     {
       "id": "ps5-plmgr-autoupdate",
@@ -83,7 +89,8 @@
       "checksum": "fdf30dc3d67a1aac024b35737856045875bb605b5dcfcc63b0b6fee4e09949fd",
       "author": "Knutwurst",
       "source": "https://github.com/Knutwurst/ps5-plmgr-autoupdate",
-      "details_url": "https://github.com/Knutwurst/ps5-plmgr-autoupdate#readme"
+      "details_url": "https://github.com/Knutwurst/ps5-plmgr-autoupdate#readme",
+      "icon_key": "ps5-plmgr-autoupdate"
     },
     {
       "id": "ps5-payload-manager",
@@ -97,7 +104,8 @@
       "checksum": "43817f3d8bc7ab7fde0d38b042b16bd5593999ffca00cbcceef0d9efde087e43",
       "author": "itsPLK",
       "source": "https://github.com/itsPLK/ps5-payload-manager",
-      "details_url": "https://github.com/itsPLK/ps5-payload-manager#readme"
+      "details_url": "https://github.com/itsPLK/ps5-payload-manager#readme",
+      "icon_key": "ps5-payload-manager"
     },
     {
       "id": "nexhen",
@@ -111,7 +119,8 @@
       "checksum": "90696a2dbda2ba57f0bdc970d88da053cec2b0da5e3f30972ebf9c6ad87caf04",
       "author": "ItsJokerZz",
       "source": "https://github.com/ItsJokerZz/nexHEN",
-      "details_url": "https://github.com/ItsJokerZz/nexHEN#readme"
+      "details_url": "https://github.com/ItsJokerZz/nexHEN#readme",
+      "icon_key": "nexhen"
     },
     {
       "id": "vicefx",
@@ -125,7 +134,8 @@
       "checksum": "cf5eff9bae0304ed0cdcc5754f220e74360007a3027e7c26048a41e4bbafe461",
       "author": "windystrife",
       "source": "https://github.com/windystrife/ps5-vicefx",
-      "details_url": "https://github.com/windystrife/ps5-vicefx#readme"
+      "details_url": "https://github.com/windystrife/ps5-vicefx#readme",
+      "icon_key": "vicefx"
     },
     {
       "id": "vicetuner",
@@ -139,7 +149,8 @@
       "checksum": "ec3637ce619dadb31b15e117c5bb8e8ac5e974dfebf4fa6d5f79ea151549447c",
       "author": "HSgod",
       "source": "https://github.com/HSgod/ViceTuner",
-      "details_url": "https://github.com/HSgod/ViceTuner#readme"
+      "details_url": "https://github.com/HSgod/ViceTuner#readme",
+      "icon_key": "vicetuner"
     },
     {
       "id": "elnino-autoloader",
@@ -153,7 +164,8 @@
       "checksum": "43b17b3bb177713469310ce7c7891b03273a78bf4c33eb5971d2440b1b028e81",
       "author": "eymenhuda",
       "source": "https://github.com/eymenhuda/elnino-autoloader",
-      "details_url": "https://github.com/eymenhuda/elnino-autoloader#readme"
+      "details_url": "https://github.com/eymenhuda/elnino-autoloader#readme",
+      "icon_key": "elnino-autoloader"
     },
     {
       "id": "shadowmountplus",
@@ -167,7 +179,38 @@
       "checksum": "ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e",
       "author": "drakmor",
       "source": "https://github.com/drakmor/ShadowMountPlus",
-      "details_url": "https://github.com/drakmor/ShadowMountPlus#readme"
+      "details_url": "https://github.com/drakmor/ShadowMountPlus#readme",
+      "icon_key": "shadowmountplus"
+    },
+    {
+      "id": "garlic-savemgr",
+      "name": "Garlic SaveMgr",
+      "filename": "garlic-savemgr.elf",
+      "url": "https://github.com/earthonion/garlic-savemgr/releases/download/v2.0.12/garlic-savemgr.elf",
+      "description": "Save management utility. Back up saves and check firmware compatibility before updating.",
+      "version": "v2.0.12",
+      "last_update": "2026-12-28",
+      "category": "Utilities",
+      "checksum": "5a85e5a2fa78b0bc8663d9c228fdd8274d6b49220b21c8439c1e124c2e4ac3cc",
+      "author": "earthonion",
+      "source": "https://github.com/earthonion/garlic-savemgr",
+      "details_url": "https://github.com/earthonion/garlic-savemgr#readme",
+      "icon_key": "garlic-savemgr"
+    },
+    {
+      "id": "vicefx-14xx-test1",
+      "name": "ViceFX (14.10 Test 1)",
+      "filename": "ps5-vicefx-1.1.3-test1.elf",
+      "url": "https://github.com/windystrife/ps5-vicefx/releases/download/v1.1.3-test1/ps5-vicefx-1.1.3-test1.elf",
+      "description": "Pinned experimental 14.10 fix; do not install alongside stable ViceFX. Not verified by developer on FW 14.",
+      "version": "v1.1.3-test1",
+      "last_update": "2026-12-24",
+      "category": "Game tools",
+      "checksum": "3d674cf6898f013f6c4ceb957571d015372d4535598d5884c50dededbe87478e",
+      "author": "windystrife",
+      "source": "https://github.com/windystrife/ps5-vicefx",
+      "details_url": "https://github.com/windystrife/ps5-vicefx#readme",
+      "icon_key": "vicefx-14xx-test1"
     }
   ]
 }

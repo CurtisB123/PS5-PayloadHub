@@ -7,6 +7,7 @@ import sys
 from datetime import date
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "sources.json"
@@ -26,20 +27,22 @@ def validate_sources(sources):
             raise ValueError("Invalid GitHub owner/repo")
         if s["update_policy"] not in {"auto", "manual"}:
             raise ValueError("Invalid update policy")
+        if s.get("pinned_tag") and s["update_policy"] != "manual":
+            raise ValueError("Pinned release must be manually reviewed")
         if s.get("allow_preview") and s["update_policy"] != "manual":
             raise ValueError("Preview channels must be manually reviewed")
         re.compile(s["asset_pattern"])
         if s.get("notes_pattern"):
             re.compile(s["notes_pattern"])
 
-def fetch_releases(repo, *, preview=False):
+def fetch_releases(repo, *, preview=False, pinned_tag=None):
     headers = {"Accept": "application/vnd.github+json",
                "User-Agent": "PS5-PayloadHub",
                "X-GitHub-Api-Version": "2022-11-28"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    endpoint = "releases?per_page=20" if preview else "releases/latest"
+    endpoint = ("releases/tags/" + quote(pinned_tag, safe="")) if pinned_tag else ("releases?per_page=20" if preview else "releases/latest")
     url = f"https://api.github.com/repos/{repo}/{endpoint}"
     with urlopen(Request(url, headers=headers), timeout=30) as response:
         return json.load(response)
@@ -48,6 +51,8 @@ def build_entry(source, release):
     if release.get("draft") or (release.get("prerelease") and not source.get("allow_preview")):
         raise ValueError("Not an approved release channel")
     tag = release["tag_name"]
+    if source.get("pinned_tag") and tag != source["pinned_tag"]:
+        raise ValueError("Release does not match approved pin")
     if not source.get("allow_preview") and re.search(r"(?i)(?:alpha|beta|nightly|preview|(?:^|[.-])rc\d*)", tag):
         raise ValueError("Unstable tag")
     if source.get("notes_pattern") and not re.search(
@@ -76,10 +81,11 @@ def build_entry(source, release):
         "checksum": digest[7:].lower(), "author": source["repo"].split("/")[0],
         "source": f"https://github.com/{source['repo']}",
         "details_url": f"https://github.com/{source['repo']}#readme",
+        "icon_key": source["id"],
     }
 
 def select_release(source, response):
-    if not source.get("allow_preview"):
+    if source.get("pinned_tag") or not source.get("allow_preview"):
         return response
     # Preview sources may publish a ZIP-only release: choose the newest eligible ELF.
     for release in sorted(response, key=lambda r: r.get("published_at") or "", reverse=True):
@@ -113,7 +119,7 @@ def main():
     for source in sources:
         key = source["id"]
         try:
-            response = fetch_releases(source["repo"], preview=bool(source.get("allow_preview")))
+            response = fetch_releases(source["repo"], preview=bool(source.get("allow_preview")), pinned_tag=source.get("pinned_tag"))
             entry = choose_entry(source, select_release(source, response), old.get(key))
             entries.append(entry)
             print(f"{key}: {entry['version']}")
@@ -126,7 +132,7 @@ def main():
                 missing.append(key)
     if missing:
         raise SystemExit("No last-known-good entry for: " + ", ".join(missing))
-    write_text(CATALOG, json.dumps({"name": "PS5 PayloadHub", "payloads": entries},
+    write_text(CATALOG, json.dumps({"name": "PS5 PayloadHub", "icons_url": "icons.json", "payloads": entries},
                                   indent=2, ensure_ascii=False) + "\n")
     allowed = " ".join(s["id"] for s in sources if s["update_policy"] == "auto")
     write_text(UPDATER_CONFIG, "# Copy to /data/ps5-plmgr-autoupdate/config.txt after first run.\n"

@@ -47,6 +47,12 @@ Requires itsPLK Payload Manager 0.6.5+ with its Payload API enabled. Install Pay
 
 See [Payload Updater upstream documentation](https://github.com/Knutwurst/ps5-plmgr-autoupdate).
 
+## Firmware checks and rollback
+
+For the three unattended utilities, the generator checks the 20 most recent releases in publication order. It requires a stable numeric tag and an explicit support line such as “Supported firmware: 14.00, 14.10”, “Supported FW: 14.xx” or “Firmware support: 14.00–14.42”. Unrecognised wording or warnings can cause a release to be skipped. This is a release-note filter, not hardware testing. Existing catalogue entries are retained when no candidate qualifies and have not been revalidated. Manual channels retain their own rules.
+
+To pause a utility, set `"hold": true` on its source in `sources.json`. This freezes the published entry. For rollback, also restore that entry from a known-good revision of `payloads.json` with its original checksum. Reinstall manually on affected consoles. Remove the hold when ready to resume. Removing a source does not uninstall local files. The console config is a local copy and must be updated separately if the allowlist changes.
+
 ## Automatic catalogue refresh
 
 The workflow checks GitHub stable releases (plus explicitly opted-in ShadowMountPlus previews) every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.

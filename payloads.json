@@ -168,6 +168,21 @@
       "icon_key": "elnino-autoloader"
     },
     {
+      "id": "shadowmountplus",
+      "name": "ShadowMountPlus",
+      "filename": "shadowmountplus.elf",
+      "url": "https://github.com/drakmor/ShadowMountPlus/releases/download/1.17beta13b/shadowmountplus.elf",
+      "description": "[Target 14.10] Stable and beta standalone ELF releases. Firmware compatibility is assumed unless excluded.",
+      "version": "1.17beta13b",
+      "last_update": "2026-12-23",
+      "category": "Utilities",
+      "checksum": "ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e",
+      "author": "drakmor",
+      "source": "https://github.com/drakmor/ShadowMountPlus",
+      "details_url": "https://github.com/drakmor/ShadowMountPlus#readme",
+      "icon_key": "shadowmountplus"
+    },
+    {
       "id": "garlic-savemgr",
       "name": "Garlic SaveMgr",
       "filename": "garlic-savemgr.elf",

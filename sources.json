@@ -129,5 +129,14 @@
     "pinned_tag": "v1.1.3-test1",
     "description": "Pinned experimental 14.10 fix; do not install alongside stable ViceFX. Not verified by developer on FW 14.",
     "notes_pattern": "14\\.10"
+  },
+  {
+    "id": "ps5-dump-forge",
+    "name": "PS5 Dump Forge",
+    "repo": "quer3q/ps5-dump-forge",
+    "asset_pattern": "ps5-dump-forge-v?[0-9]+(?:\\.[0-9]+)+-ps5\\.elf",
+    "category": "Utilities",
+    "update_policy": "auto",
+    "description": "PS5 Dump Forge web interface for package conversion and installation. Launch on demand."
   }
 ]

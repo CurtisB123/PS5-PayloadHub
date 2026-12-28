@@ -2,7 +2,7 @@
 import base64
 import json
 import os
-import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -34,9 +34,44 @@ def fetch_icons(repo, path):
     with urlopen(Request(url, headers=headers), timeout=30) as response:
         return json.loads(response.read(4 * 1024 * 1024))["icons"]
 
+PNG_FILES = {
+    "shadowmountplus": "smp_icon.png",
+    "ps5-dump-forge": "ps5/icon0.png",
+    "ps5-payload-manager": "assets/icon0.png",
+    "elnino-autoloader": "assets/icon0.png",
+}
+
+
+def upstream_png(repo, path):
+    url = f"https://raw.githubusercontent.com/{repo}/HEAD/{path}"
+    with urlopen(Request(url, headers={"User-Agent": "PS5-PayloadHub"}), timeout=20) as response:
+        data = response.read(2097153)
+    if len(data) > 2097152 or len(data) < 33 or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Invalid PNG or over 2 MiB")
+    if any(not 0 < int.from_bytes(data[n:n+4], "big") <= 2048 for n in (16, 20)):
+        raise ValueError("Invalid dimensions")
+    result = subprocess.run(
+        ["java", "-Djava.awt.headless=true", "-Xmx128m", str(ROOT / "IconThumbnail.java")],
+        input=data, stdout=subprocess.PIPE, check=True, timeout=20)
+    value = "data:image/png;base64," + base64.b64encode(result.stdout).decode("ascii")
+    if not valid_png_icon(value):
+        raise ValueError("Invalid thumbnail")
+    return value
+
+
 def main():
     file = ROOT / "icons.json"
     icons = json.loads(file.read_text(encoding="utf-8"))["icons"]
+    sources = json.loads((ROOT / "sources.json").read_text())
+    for source in sources:
+        key = source["id"]
+        if key not in PNG_FILES:
+            continue
+        try:
+            icons[key] = upstream_png(source["repo"], PNG_FILES[key])
+            print(f"Updated {key} PNG")
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            print(f"::warning::{key}: {exc}; using cached icon")
     for repo, path, upstream_id, local_ids in UPSTREAM:
         try:
             value = fetch_icons(repo, path)[upstream_id]

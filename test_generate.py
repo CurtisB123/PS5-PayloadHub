@@ -101,6 +101,15 @@ class CatalogueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_entry(source, dict(release, **change))
 
+    def test_dump_forge_ps5_only(self):
+        source = next(s for s in self.sources if s["id"] == "ps5-dump-forge")
+        asset = dict(self.release["assets"][0], name="ps5-dump-forge-1.2.3-ps5.elf",
+                     browser_download_url="https://github.com/quer3q/ps5-dump-forge/releases/download/v1.2.3/ps5-dump-forge-1.2.3-ps5.elf")
+        release = dict(self.release, tag_name="v1.2.3", assets=[asset, dict(asset, name="desktop.exe")])
+        self.assertEqual(build_entry(source, release)["icon_key"], source["id"])
+        with self.assertRaises(ValueError):
+            build_entry(source, dict(release, prerelease=True))
+
     def test_icon_catalogue(self):
         icons = json.loads((ROOT / "icons.json").read_text())["icons"]
         self.assertEqual(set(icons), {item["id"] for item in self.sources})

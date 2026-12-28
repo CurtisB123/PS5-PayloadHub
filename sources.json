@@ -92,5 +92,25 @@
     "category": "Game tools",
     "update_policy": "manual",
     "description": "Review game version and firmware support before loading; avoid overlapping patches."
+  },
+  {
+    "id": "elnino-autoloader",
+    "name": "ElNino WebKit Autoloader (Installer)",
+    "repo": "eymenhuda/elnino-autoloader",
+    "asset_pattern": "eymenhuda-elninoautoloader\\.elf",
+    "category": "Autoloaders",
+    "update_policy": "manual",
+    "description": "Offline 14.xx WebKit autoloader installer. Review release notes; run only when updating the autoloader, not at every boot.",
+    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+  },
+  {
+    "id": "shadowmountplus",
+    "name": "ShadowMountPlus (Preview)",
+    "repo": "drakmor/ShadowMountPlus",
+    "asset_pattern": "shadowmountplus\\.elf",
+    "category": "Utilities",
+    "update_policy": "manual",
+    "allow_preview": true,
+    "description": "Opt-in beta/preview ELF channel. Mount manager; verify firmware and compatibility before use."
   }
 ]

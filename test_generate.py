@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
-from generate import build_entry, choose_entry, validate_sources
+from generate import build_entry, choose_entry, select_release, validate_sources
 
 ROOT = Path(__file__).resolve().parent
 
@@ -49,6 +49,25 @@ class CatalogueTests(unittest.TestCase):
         self.release["prerelease"] = True
         with self.assertRaises(ValueError):
             build_entry(self.echo, self.release)
+
+    def test_preview_channel_is_opt_in_and_manual(self):
+        self.release["tag_name"] = "v1.07beta1"
+        self.release["prerelease"] = True
+        with self.assertRaises(ValueError):
+            build_entry(self.echo, self.release)
+        source = dict(self.echo, allow_preview=True)
+        self.assertEqual(build_entry(source, self.release)["version"], "v1.07beta1")
+        with self.assertRaises(ValueError):
+            validate_sources([dict(source, update_policy="auto")])
+
+    def test_preview_skips_zip_only_release(self):
+        source = dict(self.echo, allow_preview=True)
+        self.release["tag_name"] = "v1.07beta1"
+        self.release["prerelease"] = True
+        newer = copy.deepcopy(self.release)
+        newer["published_at"] = "2026-12-29T00:00:00Z"
+        newer["assets"] = [{"name": "payload.zip", "size": 100, "state": "uploaded"}]
+        self.assertEqual(select_release(source, [newer, self.release])["tag_name"], "v1.07beta1")
 
     def test_same_version_changed_digest_rejected(self):
         old = build_entry(self.echo, self.release)

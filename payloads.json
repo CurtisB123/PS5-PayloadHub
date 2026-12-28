@@ -140,6 +140,34 @@
       "author": "HSgod",
       "source": "https://github.com/HSgod/ViceTuner",
       "details_url": "https://github.com/HSgod/ViceTuner#readme"
+    },
+    {
+      "id": "elnino-autoloader",
+      "name": "ElNino WebKit Autoloader (Installer)",
+      "filename": "eymenhuda-elninoautoloader.elf",
+      "url": "https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.7/eymenhuda-elninoautoloader.elf",
+      "description": "Offline 14.xx WebKit autoloader installer. Review release notes; run only when updating the autoloader, not at every boot.",
+      "version": "elnino-v1.0.7",
+      "last_update": "2026-12-27",
+      "category": "Autoloaders",
+      "checksum": "43b17b3bb177713469310ce7c7891b03273a78bf4c33eb5971d2440b1b028e81",
+      "author": "eymenhuda",
+      "source": "https://github.com/eymenhuda/elnino-autoloader",
+      "details_url": "https://github.com/eymenhuda/elnino-autoloader#readme"
+    },
+    {
+      "id": "shadowmountplus",
+      "name": "ShadowMountPlus (Preview)",
+      "filename": "shadowmountplus.elf",
+      "url": "https://github.com/drakmor/ShadowMountPlus/releases/download/1.17beta13b/shadowmountplus.elf",
+      "description": "Opt-in beta/preview ELF channel. Mount manager; verify firmware and compatibility before use.",
+      "version": "1.17beta13b",
+      "last_update": "2026-12-23",
+      "category": "Utilities",
+      "checksum": "ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e",
+      "author": "drakmor",
+      "source": "https://github.com/drakmor/ShadowMountPlus",
+      "details_url": "https://github.com/drakmor/ShadowMountPlus#readme"
     }
   ]
 }

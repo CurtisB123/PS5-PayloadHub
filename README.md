@@ -26,8 +26,12 @@ Install a payload through the catalogue once to associate it with a stable ID an
 | nexHEN (PS5) | [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN) | Manual review |
 | ViceFX for GTA VI | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx) | Manual review |
 | ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Manual review |
+| ElNino WebKit Autoloader (Installer) | [eymenhuda/elnino-autoloader](https://github.com/eymenhuda/elnino-autoloader) | Manual review |
+| ShadowMountPlus (Preview) | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Manual review |
 
 Only load one kstuff implementation. EchoStretch's source uses the 14.xx ELF, not the 13.60-and-earlier ELF. Review firmware and game-version compatibility before every core/mod update. Catalog inclusion is not a guarantee of runtime compatibility. ViceFX release notes describe a known frame generation crash risk on 14.10. Do not combine overlapping game modifications.
+
+ElNino is an installer, not a boot-list payload. Run it only when intentionally updating your WebKit autoloader. ShadowMountPlus explicitly opts in to beta releases with a matching standalone ELF; newer ZIP-only releases require upstream installation instructions. Neither is approved for automatic installation.
 
 ## Automatic updates on the console
 
@@ -37,10 +41,10 @@ See [Payload Updater upstream documentation](https://github.com/Knutwurst/ps5-pl
 
 ## Automatic catalogue refresh
 
-The workflow checks GitHub stable releases every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
+The workflow checks GitHub stable releases (plus explicitly opted-in ShadowMountPlus previews) every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
 
 Edit `sources.json` to add or adjust payloads. Stable IDs must stay unchanged. Run `python3 -m unittest -v test_generate` before changing the workflow; `python3 generate.py` refreshes the catalogue. A GitHub token is optional for local runs and injected by Actions for API rate limits. No personal token is required.
 
-BlackBox's current release is an EXFAT/ZIP package rather than an ELF; Pegasus DL's current native release is FFPFSC rather than an ELF. Neither is included here. Manage them via their supported installers/updaters. Other unverified or pre-release assets are intentionally omitted.
+BlackBox's current release is an EXFAT/ZIP package rather than an ELF; Pegasus DL's current native release is FFPFSC rather than an ELF. Neither is included here. Manage them via their supported installers/updaters. Other unverified or pre-release assets are intentionally omitted unless explicitly allowed by a manual-review source.
 
 All payloads remain subject to their respective upstream licences and are used at your own risk.

@@ -26,26 +26,29 @@ def validate_sources(sources):
             raise ValueError("Invalid GitHub owner/repo")
         if s["update_policy"] not in {"auto", "manual"}:
             raise ValueError("Invalid update policy")
+        if s.get("allow_preview") and s["update_policy"] != "manual":
+            raise ValueError("Preview channels must be manually reviewed")
         re.compile(s["asset_pattern"])
         if s.get("notes_pattern"):
             re.compile(s["notes_pattern"])
 
-def fetch_latest(repo):
+def fetch_releases(repo, *, preview=False):
     headers = {"Accept": "application/vnd.github+json",
                "User-Agent": "PS5-PayloadHub",
                "X-GitHub-Api-Version": "2022-11-28"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    endpoint = "releases?per_page=20" if preview else "releases/latest"
+    url = f"https://api.github.com/repos/{repo}/{endpoint}"
     with urlopen(Request(url, headers=headers), timeout=30) as response:
         return json.load(response)
 
 def build_entry(source, release):
-    if release.get("draft") or release.get("prerelease"):
-        raise ValueError("Not a stable release")
+    if release.get("draft") or (release.get("prerelease") and not source.get("allow_preview")):
+        raise ValueError("Not an approved release channel")
     tag = release["tag_name"]
-    if re.search(r"(?i)(?:alpha|beta|nightly|preview|(?:^|[.-])rc\d*)", tag):
+    if not source.get("allow_preview") and re.search(r"(?i)(?:alpha|beta|nightly|preview|(?:^|[.-])rc\d*)", tag):
         raise ValueError("Unstable tag")
     if source.get("notes_pattern") and not re.search(
             source["notes_pattern"], release.get("body") or "", re.IGNORECASE):
@@ -75,6 +78,18 @@ def build_entry(source, release):
         "details_url": f"https://github.com/{source['repo']}#readme",
     }
 
+def select_release(source, response):
+    if not source.get("allow_preview"):
+        return response
+    # Preview sources may publish a ZIP-only release: choose the newest eligible ELF.
+    for release in sorted(response, key=lambda r: r.get("published_at") or "", reverse=True):
+        try:
+            build_entry(source, release)
+            return release
+        except (ValueError, KeyError, TypeError):
+            continue
+    raise ValueError("No eligible preview ELF in recent releases")
+
 def choose_entry(source, release, existing):
     entry = build_entry(source, release)
     if existing:
@@ -98,7 +113,8 @@ def main():
     for source in sources:
         key = source["id"]
         try:
-            entry = choose_entry(source, fetch_latest(source["repo"]), old.get(key))
+            response = fetch_releases(source["repo"], preview=bool(source.get("allow_preview")))
+            entry = choose_entry(source, select_release(source, response), old.get(key))
             entries.append(entry)
             print(f"{key}: {entry['version']}")
         except (OSError, ValueError, KeyError, TypeError) as exc:

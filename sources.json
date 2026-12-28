@@ -106,7 +106,8 @@
     "asset_pattern": "shadowmountplus\\.elf",
     "category": "Utilities",
     "update_policy": "auto",
-    "description": "Stable standalone ELF for firmware 14.10."
+    "description": "Stable and beta standalone ELF releases. Firmware compatibility is assumed unless excluded.",
+    "allow_beta": true
   },
   {
     "id": "garlic-savemgr",

@@ -27,7 +27,7 @@ Install a payload through the catalogue once to associate it with a stable ID an
 | ViceFX for GTA VI | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx) | Automatic when eligible |
 | ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Automatic when eligible |
 | ElNino WebKit Autoloader (Installer) | [eymenhuda/elnino-autoloader](https://github.com/eymenhuda/elnino-autoloader) | Automatic when eligible |
-| ShadowMountPlus | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Automatic when eligible |
+| ShadowMountPlus | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Automatic stable and numbered beta releases |
 | Garlic SaveMgr | [earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr) | Automatic when eligible |
 | ViceFX (14.10 Test 1) | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx/releases/tag/v1.1.3-test1) | Archived test build |
 
@@ -51,7 +51,7 @@ To pause a utility, set `"hold": true` on its source in `sources.json`. This fre
 
 ## Automatic catalogue refresh
 
-The workflow checks GitHub stable releases every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on recognised firmware conflicts, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
+The workflow checks GitHub stable releases (plus numbered betas only for drakmor/ShadowMountPlus) every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on recognised firmware conflicts, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
 
 Edit `sources.json` to add or adjust payloads. Stable IDs must stay unchanged. Run `python3 -m unittest -v test_generate` before changing the workflow; `python3 generate.py` refreshes the catalogue. A GitHub token is optional for local runs and injected by Actions for API rate limits. No personal token is required.
 

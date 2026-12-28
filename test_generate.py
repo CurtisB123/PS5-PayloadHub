@@ -91,8 +91,13 @@ class CatalogueTests(unittest.TestCase):
         asset = dict(self.release["assets"][0], name="shadowmountplus.elf",
                      browser_download_url="https://github.com/" + source["repo"] + "/releases/download/1.17/shadowmountplus.elf")
         release = dict(self.release, assets=[asset], tag_name="1.17", body="Supported FW: 1.00-14.42")
-        self.assertEqual(choose_entry(source, release, {"version": "1.17beta13b"})["version"], "1.17")
-        for change in [dict(tag_name="1.18beta1"), dict(body="Supported FW: 14.11-14.42")]:
+        self.assertEqual(choose_entry(source, release, {"version": "1.17beta13b", "last_update": "2026-12-01"})["version"], "1.17")
+        beta = dict(release, tag_name="1.7beta14a", prerelease=True, name="ShadowMountPlus 1.7beta14a")
+        prior = dict(build_entry(source, dict(beta, tag_name="1.17beta13b")))
+        self.assertEqual(choose_entry(source, beta, prior)["version"], "1.7beta14a")
+        with self.assertRaises(ValueError):
+            validate_sources([dict(self.echo, allow_beta=True)])
+        for change in [dict(tag_name="1.18alpha1"), dict(prerelease=True), dict(name="nightly"), dict(body="Supported FW: 14.11-14.42")]:
             with self.assertRaises(ValueError):
                 build_entry(source, dict(release, **change))
 

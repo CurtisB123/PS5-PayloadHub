@@ -31,6 +31,8 @@ def validate_sources(sources):
             raise ValueError("Pinned release must be manually reviewed")
         if s.get("allow_preview") and s["update_policy"] != "manual":
             raise ValueError("Preview channels must be manually reviewed")
+        if s.get("allow_beta") and not beta_channel(s):
+            raise ValueError("Only upstream ShadowMountPlus can opt into betas")
         re.compile(s["asset_pattern"])
         if s.get("notes_pattern"):
             re.compile(s["notes_pattern"])
@@ -87,7 +89,20 @@ def supports_target(release):
                 return False
     return True
 
+def beta_channel(source):
+    return (source.get("allow_beta") is True and source["id"] == "shadowmountplus"
+            and source["repo"].lower() == "drakmor/shadowmountplus")
+
 def version(source, tag):
+    if beta_channel(source):
+        # Upstream titled the 1.17beta13b tag 1.7beta13b.
+        normalized = "1.7beta13b" if tag == "1.17beta13b" else tag
+        match = re.fullmatch(r"v?(\d+)\.(\d+)(?:\.(\d+))?(?:-?beta[.-]?(\d+)([a-z]?))?", normalized, re.I)
+        if not match:
+            raise ValueError("Expected stable or numbered beta")
+        return (int(match[1]), int(match[2]), int(match[3] or 0),
+                int(match[4] is None), int(match[4] or 0), (match[5] or "").lower())
+
     prefix = r"elnino-" if source["id"] == "elnino-autoloader" else ""
     suffix = r"(?:-p2k\.\d+)?" if source["id"] == "kstuff-ng-p2k" else ""
     if not re.fullmatch(prefix + r"v?\d+(?:\.\d+)*" + suffix, tag, re.I):
@@ -95,20 +110,24 @@ def version(source, tag):
     return tuple(map(int, re.findall(r"\d+", tag.lower().replace("p2k", ""))))
 
 def build_entry(source, release):
-    if release.get("draft") or (release.get("prerelease") and not source.get("allow_preview")):
+    beta = beta_channel(source) and "beta" in release["tag_name"].lower()
+    if release.get("draft") or (release.get("prerelease") and not beta and not source.get("allow_preview")):
         raise ValueError("Not an approved release channel")
     tag = release["tag_name"]
     if source.get("pinned_tag") and tag != source["pinned_tag"]:
         raise ValueError("Release does not match approved pin")
-    if not source.get("allow_preview") and re.search(r"(?i)(?:alpha|beta|nightly|preview|(?:^|[.-])rc\d*)", tag):
+    if not beta and not source.get("allow_preview") and re.search(r"(?i)(?:alpha|beta|nightly|preview|(?:^|[.-])rc\d*)", tag):
         raise ValueError("Unstable tag")
     if source.get("notes_pattern") and not re.search(
             source["notes_pattern"], release.get("body") or "", re.IGNORECASE):
         raise ValueError("Compatibility evidence missing; review release notes")
     if source.get("update_policy") == "auto":
         version(source, tag)
+        title = release.get("name") or ""
+        if beta:
+            title = re.sub(r"(?i)beta", "", title)
         if re.search(
-                r"(?i)alpha|beta|nightly|preview|experimental|test build|\brc\d*", release.get("name") or ""):
+                r"(?i)alpha|beta|nightly|preview|experimental|test build|\brc\d*", title):
             raise ValueError("Expected stable release")
         if not supports_target(release):
             raise ValueError("Firmware conflict")
@@ -146,13 +165,16 @@ def select_release(source, response):
         try:
             build_entry(source, release)
             return release
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError) as exc:
+            if beta_channel(source):
+                names = [a.get("name") for a in release.get("assets", []) if isinstance(a, dict)]
+                print(f"ShadowMountPlus {release.get('tag_name')!r}: {exc!r}, assets={names!r}")
             continue
     raise ValueError("No eligible ELF in recent releases")
 
 def choose_entry(source, release, existing):
     entry = build_entry(source, release)
-    if existing and not (source["id"] == "shadowmountplus" and "beta" in existing["version"].lower()):
+    if existing:
         if source.get("update_policy") == "auto":
             if version(source, entry["version"]) < version(source, existing["version"]):
                 raise ValueError("Refusing version downgrade")

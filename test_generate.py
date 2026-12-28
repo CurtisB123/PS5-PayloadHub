@@ -8,6 +8,19 @@ from refresh_icons import valid_png_icon
 ROOT = Path(__file__).resolve().parent
 
 class CatalogueTests(unittest.TestCase):
+    def test_stable_firmware_selection(self):
+        source = next(s for s in self.sources if s["id"] == "ftpsrv")
+        asset = dict(self.release["assets"][0], name="ftpsrv-ps5.elf",
+                     browser_download_url="https://github.com/" + source["repo"] + "/releases/download/v1.07/ftpsrv-ps5.elf")
+        good = dict(self.release, assets=[asset], body="Supported firmware: 14.00, 14.10")
+        for change in [dict(body="Fix for 14.10"), dict(body="Supported FW: 14.11"),
+                       dict(body="Supported FW: 14.10\nBroken on 14.10"),
+                       dict(tag_name="v2-test1"), dict(prerelease=True), dict(name="Beta")]:
+            bad = dict(good, published_at="2027-01-01T00:00:00Z", **change)
+            self.assertEqual(select_release(source, [bad, good]), good)
+        with self.assertRaises(ValueError):
+            choose_entry(source, good, dict(build_entry(source, good), version="v2.0"))
+
     def setUp(self):
         self.sources = json.loads((ROOT / "sources.json").read_text())
         self.seed = json.loads((ROOT / "payloads.json").read_text())["payloads"]

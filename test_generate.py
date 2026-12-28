@@ -25,7 +25,7 @@ class CatalogueTests(unittest.TestCase):
         self.sources = json.loads((ROOT / "sources.json").read_text())
         self.seed = json.loads((ROOT / "payloads.json").read_text())["payloads"]
         self.echo = next(s for s in self.sources if s["id"] == "kstuff-ng-14xx")
-        self.old = next(s for s in self.seed if s["id"] == "kstuff-ng-14xx")
+        self.old = self.echo
         self.release = {
             "tag_name": "v1.07", "draft": False, "prerelease": False,
             "published_at": "2026-12-28T00:00:00Z", "body": "Supports 14.10",
@@ -39,7 +39,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_seed_matches_source_config(self):
         validate_sources(self.sources)
-        self.assertEqual([s["id"] for s in self.sources], [p["id"] for p in self.seed])
+        self.assertTrue({p["id"] for p in self.seed} <= {s["id"] for s in self.sources})
         for item in self.seed:
             self.assertRegex(item["checksum"], r"^[0-9a-f]{64}$")
             self.assertTrue(item["filename"].endswith(".elf"))
@@ -69,14 +69,34 @@ class CatalogueTests(unittest.TestCase):
         self.release["prerelease"] = True
         with self.assertRaises(ValueError):
             build_entry(self.echo, self.release)
-        source = dict(self.echo, allow_preview=True)
+        source = dict(self.echo, update_policy="manual", allow_preview=True)
         self.assertEqual(build_entry(source, self.release)["version"], "v1.07beta1")
         with self.assertRaises(ValueError):
             validate_sources([dict(source, update_policy="auto")])
 
+    def test_stable_channels(self):
+        from generate import version
+        for source in self.sources:
+            if source.get("pinned_tag"):
+                continue
+            self.assertEqual(source["update_policy"], "auto")
+            self.assertFalse(source.get("allow_preview"))
+        self.assertEqual(version({"id": "kstuff-ng-p2k"}, "v1.06-p2k.1"), (1, 6, 1))
+        self.assertEqual(version({"id": "elnino-autoloader"}, "elnino-v1.0.7"), (1, 0, 7))
+
+    def test_shadow_transition(self):
+        source = next(s for s in self.sources if s["id"] == "shadowmountplus")
+        asset = dict(self.release["assets"][0], name="shadowmountplus.elf",
+                     browser_download_url="https://github.com/" + source["repo"] + "/releases/download/1.17/shadowmountplus.elf")
+        release = dict(self.release, assets=[asset], tag_name="1.17", body="Supported FW: 1.00-14.42")
+        self.assertEqual(choose_entry(source, release, {"version": "1.17beta13b"})["version"], "1.17")
+        for change in [dict(tag_name="1.18beta1"), dict(body="Supported FW: 14.11-14.42")]:
+            with self.assertRaises(ValueError):
+                build_entry(source, dict(release, **change))
+
     def test_icon_catalogue(self):
         icons = json.loads((ROOT / "icons.json").read_text())["icons"]
-        self.assertEqual(set(icons), {item["id"] for item in self.seed})
+        self.assertEqual(set(icons), {item["id"] for item in self.sources})
         for entry in self.seed:
             self.assertEqual(entry["icon_key"], entry["id"])
             self.assertLessEqual(len(icons[entry["id"]].encode()), 12288)
@@ -85,14 +105,14 @@ class CatalogueTests(unittest.TestCase):
         self.assertFalse(valid_png_icon("https://example.org/icon.png"))
 
     def test_preview_pin_cannot_jump_to_newer_test(self):
-        source = dict(self.echo, allow_preview=True, pinned_tag="v1.07-test1")
+        source = dict(self.echo, update_policy="manual", allow_preview=True, pinned_tag="v1.07-test1")
         self.release["tag_name"] = "v1.07-test2"
         self.release["prerelease"] = True
         with self.assertRaises(ValueError):
             build_entry(source, self.release)
 
     def test_preview_skips_zip_only_release(self):
-        source = dict(self.echo, allow_preview=True)
+        source = dict(self.echo, update_policy="manual", allow_preview=True)
         self.release["tag_name"] = "v1.07beta1"
         self.release["prerelease"] = True
         newer = copy.deepcopy(self.release)

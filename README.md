@@ -16,26 +16,22 @@ Install a payload through the catalogue once to associate it with a stable ID an
 
 | Payload | Upstream | Update policy |
 |---|---|---|
-| Kstuff NG - Pharaoh2k | [Pharaoh2k/kstuff-ng-p2k](https://github.com/Pharaoh2k/kstuff-ng-p2k) | Manual review |
-| Kstuff NG - EchoStretch (14.xx) | [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) | Manual review |
-| ps5debug-NG | [Pharaoh2k/ps5debug-NG](https://github.com/Pharaoh2k/ps5debug-NG) | Manual review |
-| FTP Server | [ps5-payload-dev/ftpsrv](https://github.com/ps5-payload-dev/ftpsrv) | Allowlisted |
-| Web Server | [ps5-payload-dev/websrv](https://github.com/ps5-payload-dev/websrv) | Allowlisted |
-| Payload Updater | [Knutwurst/ps5-plmgr-autoupdate](https://github.com/Knutwurst/ps5-plmgr-autoupdate) | Allowlisted |
-| Payload Manager | [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) | Manual review |
-| nexHEN (PS5) | [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN) | Manual review |
-| ViceFX for GTA VI | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx) | Manual review |
-| ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Manual review |
-| ElNino WebKit Autoloader (Installer) | [eymenhuda/elnino-autoloader](https://github.com/eymenhuda/elnino-autoloader) | Manual review |
-| ShadowMountPlus (Preview) | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Manual review |
-| Garlic SaveMgr | [earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr) | Manual review |
-| ViceFX (14.10 Test 1) | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx/releases/tag/v1.1.3-test1) | Pinned; manual review |
+| Kstuff NG - Pharaoh2k | [Pharaoh2k/kstuff-ng-p2k](https://github.com/Pharaoh2k/kstuff-ng-p2k) | Automatic when eligible |
+| Kstuff NG - EchoStretch (14.xx) | [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) | Automatic when eligible |
+| ps5debug-NG | [Pharaoh2k/ps5debug-NG](https://github.com/Pharaoh2k/ps5debug-NG) | Automatic when eligible |
+| FTP Server | [ps5-payload-dev/ftpsrv](https://github.com/ps5-payload-dev/ftpsrv) | Automatic when eligible |
+| Web Server | [ps5-payload-dev/websrv](https://github.com/ps5-payload-dev/websrv) | Automatic when eligible |
+| Payload Updater | [Knutwurst/ps5-plmgr-autoupdate](https://github.com/Knutwurst/ps5-plmgr-autoupdate) | Automatic when eligible |
+| Payload Manager | [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) | Automatic when eligible |
+| nexHEN (PS5) | [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN) | Automatic when eligible |
+| ViceFX for GTA VI | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx) | Automatic when eligible |
+| ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Automatic when eligible |
+| ElNino WebKit Autoloader (Installer) | [eymenhuda/elnino-autoloader](https://github.com/eymenhuda/elnino-autoloader) | Automatic when eligible |
+| ShadowMountPlus | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Automatic when eligible |
+| Garlic SaveMgr | [earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr) | Automatic when eligible |
+| ViceFX (14.10 Test 1) | [windystrife/ps5-vicefx](https://github.com/windystrife/ps5-vicefx/releases/tag/v1.1.3-test1) | Archived test build |
 
-Only load one kstuff implementation. EchoStretch's source uses the 14.xx ELF, not the 13.60-and-earlier ELF. Review firmware and game-version compatibility before every core/mod update. Catalog inclusion is not a guarantee of runtime compatibility. ViceFX release notes describe a known frame generation crash risk on 14.10. Do not combine overlapping game modifications.
-
-ElNino is an installer, not a boot-list payload. Run it only when intentionally updating your WebKit autoloader. ShadowMountPlus explicitly opts in to beta releases with a matching standalone ELF; newer ZIP-only releases require upstream installation instructions. Neither is approved for automatic installation.
-
-The ViceFX test1 entry is deliberately pinned to the build intended for 14.00/14.10, not newer test builds. Do not load both ViceFX variants. Garlic SaveMgr is tracked from the original upstream; back up saves before updating.
+Only load one Kstuff implementation. Updating an installer does not run it. The stable feed omits the pinned ViceFX test ID. The [pre-migration snapshot](legacy.json) preserves the original catalogue for recovery only. Never use that snapshot as an unattended source. Installed items remain on the console even when absent from the feed.
 
 ## Icons
 
@@ -43,19 +39,19 @@ PayloadHub uses Payload Manager's separate `icons.json` catalogue, with stable k
 
 ## Automatic updates on the console
 
-Requires itsPLK Payload Manager 0.6.5+ with its Payload API enabled. Install Payload Updater from this catalogue and run it manually once. Review its log and copy [updater-config.txt](updater-config.txt) to `/data/ps5-plmgr-autoupdate/config.txt` before adding it to the end of your autoload sequence. Make sure the config has `mode = only` (not the upstream default `mode = all`). The allowlist contains the two network utilities and the updater itself. Run the updater manually first and check its log. New payload versions take effect on the next launch; it does not update Payload Manager itself. Manual-review exclusions are enforced by the updater's installed config, not by this catalogue.
+Use Payload Manager 0.6.5+ with the Payload API enabled. Wait for the generated config to include both Kstuff IDs and ShadowMountPlus and for the feed to show [FW 14.10] entries. Replace the local config at `/data/ps5-plmgr-autoupdate/config.txt` with [updater-config.txt](updater-config.txt) once. Keep Payload Updater last in autoload. It updates installed source-linked IDs on next launch and does not install missing items. Payload Manager handles its own updates. Avoid duplicate IDs from other sources.
 
 See [Payload Updater upstream documentation](https://github.com/Knutwurst/ps5-plmgr-autoupdate).
 
 ## Firmware checks and rollback
 
-For the three unattended utilities, the generator checks the 20 most recent releases in publication order. It requires a stable numeric tag and an explicit support line such as “Supported firmware: 14.00, 14.10”, “Supported FW: 14.xx” or “Firmware support: 14.00–14.42”. Unrecognised wording or warnings can cause a release to be skipped. This is a release-note filter, not hardware testing. Existing catalogue entries are retained when no candidate qualifies and have not been revalidated. Manual channels retain their own rules.
+For all stable channels, the generator checks the 20 most recent releases in publication order. It requires a stable numeric tag and an explicit support line such as “Supported firmware: 14.00, 14.10”, “Supported FW: 14.xx” or “Firmware support: 14.00–14.42”. Unrecognised wording or warnings can cause a release to be skipped. This is a release-note filter, not hardware testing. Only previously matched builds are retained on failure. An empty first scan leaves the previous feed and config unchanged. The label indicates release-note evidence only. ZIP-only releases cannot be installed.
 
 To pause a utility, set `"hold": true` on its source in `sources.json`. This freezes the published entry. For rollback, also restore that entry from a known-good revision of `payloads.json` with its original checksum. Reinstall manually on affected consoles. Remove the hold when ready to resume. Removing a source does not uninstall local files. The console config is a local copy and must be updated separately if the allowlist changes.
 
 ## Automatic catalogue refresh
 
-The workflow checks GitHub stable releases (plus explicitly opted-in ShadowMountPlus previews) every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
+The workflow checks GitHub stable releases every two hours, plus manual runs and changes to the generator or source list. The generator requires a single matching ELF and GitHub's SHA-256 asset digest; Payload Manager checks that digest on download. It preserves the last-known-good entry on missing compatibility evidence, ambiguous assets, missing digests, changed same-tag assets, or upstream request failures. Compatibility-note checks are conservative and may require maintainer review. GitHub Actions schedules can be delayed and may be automatically disabled after prolonged repository inactivity.
 
 Edit `sources.json` to add or adjust payloads. Stable IDs must stay unchanged. Run `python3 -m unittest -v test_generate` before changing the workflow; `python3 generate.py` refreshes the catalogue. A GitHub token is optional for local runs and injected by Actions for API rate limits. No personal token is required.
 

@@ -52,14 +52,28 @@ def supports_target(release):
     notes = release.get("body") or ""
     if re.search(r"(?i)(unsupported|incompatible|not supported|untested|not tested|broken|crash|does not support|except|excluding|not compatible|no support|no longer supports)", notes):
         return False
-    label = r"(?:supported (?:firmwares?|fw)|(?:supports?|compatible with) (?:ps5 )?(?:firmwares?|fw)|(?:firmware|fw) support)"
-    target = r"14\.(?:10|xx|x)|14\.00\s*(?:-|–|—|to)\s*14\.42"
+    label = r"(?:supports?|(?:supported (?:firmwares?|fw)|(?:supports?|compatible with) (?:ps5 )?(?:firmwares?|fw)|(?:firmware|fw) support))"
+    def includes_target(value):
+        if re.fullmatch(r"14\.(10|xx?)", value, re.I):
+            return True
+        span = re.fullmatch(r"(\d+)\.(\d{2})\s*(?:-|–|—|to)\s*(\d+)\.(\d{2})", value, re.I)
+        if not span:
+            return False
+        major, minor, end_major, end_minor = map(int, span.groups())
+        return (major, minor) <= (14, 10) <= (end_major, end_minor)
     for line in notes.splitlines():
         line = line.strip(" \t-*#").replace("**", "").replace(chr(96), "")
         match = re.fullmatch(label + r"\s*:?\s+([0-9.xX, –—\-to]+)", line, re.I)
-        if match and any(re.fullmatch(target, v.strip(), re.I) for v in match[1].split(",")):
+        if match and any(includes_target(v.strip()) for v in match[1].split(",")):
             return True
     return False
+
+def version(source, tag):
+    prefix = r"elnino-" if source["id"] == "elnino-autoloader" else ""
+    suffix = r"(?:-p2k\.\d+)?" if source["id"] == "kstuff-ng-p2k" else ""
+    if not re.fullmatch(prefix + r"v?\d+(?:\.\d+)*" + suffix, tag, re.I):
+        raise ValueError("Expected stable version")
+    return tuple(map(int, re.findall(r"\d+", tag.lower().replace("p2k", ""))))
 
 def build_entry(source, release):
     if release.get("draft") or (release.get("prerelease") and not source.get("allow_preview")):
@@ -73,7 +87,8 @@ def build_entry(source, release):
             source["notes_pattern"], release.get("body") or "", re.IGNORECASE):
         raise ValueError("Compatibility evidence missing; review release notes")
     if source.get("update_policy") == "auto":
-        if not re.fullmatch(r"[vV]?\d+(?:\.\d+)*", tag) or re.search(
+        version(source, tag)
+        if re.search(
                 r"(?i)alpha|beta|nightly|preview|experimental|test build|\brc\d*", release.get("name") or ""):
             raise ValueError("Expected stable release")
         if not supports_target(release):
@@ -96,7 +111,7 @@ def build_entry(source, release):
     date.fromisoformat(published)
     return {
         "id": source["id"], "name": source["name"], "filename": asset["name"],
-        "url": url, "description": source["description"], "version": tag,
+        "url": url, "description": ("[FW 14.10] " if source["update_policy"] == "auto" else "") + source["description"], "version": tag,
         "last_update": published, "category": source["category"],
         "checksum": digest[7:].lower(), "author": source["repo"].split("/")[0],
         "source": f"https://github.com/{source['repo']}",
@@ -107,7 +122,7 @@ def build_entry(source, release):
 def select_release(source, response):
     if not isinstance(response, list):
         return response
-    # Preview sources may publish a ZIP-only release: choose the newest eligible ELF.
+    # Stable and preview sources may publish a ZIP-only release: choose the newest eligible ELF.
     for release in sorted(response, key=lambda r: r.get("published_at") or "", reverse=True):
         try:
             build_entry(source, release)
@@ -118,11 +133,9 @@ def select_release(source, response):
 
 def choose_entry(source, release, existing):
     entry = build_entry(source, release)
-    if existing:
+    if existing and not (source["id"] == "shadowmountplus" and "beta" in existing["version"].lower()):
         if source.get("update_policy") == "auto":
-            def version(value):
-                return tuple(map(int, value.lstrip("vV").split(".")))
-            if version(entry["version"]) < version(existing["version"]):
+            if version(source, entry["version"]) < version(source, existing["version"]):
                 raise ValueError("Refusing version downgrade")
         if entry["last_update"] < existing["last_update"]:
             raise ValueError("Refusing an older published release")
@@ -139,33 +152,37 @@ def main():
     sources = read_json(CONFIG)
     validate_sources(sources)
     old = {item["id"]: item for item in read_json(CATALOG)["payloads"]} if CATALOG.exists() else {}
+    baseline = {p["id"]: p for p in read_json(ROOT / "legacy.json")["payloads"]}
     entries = []
-    missing = []
+
     for source in sources:
         key = source["id"]
-        if source.get("hold") is True and key in old:
-            entries.append(old[key])
-            print(f"{key}: held at {old[key]['version']}")
+        if source["update_policy"] != "auto":
+            continue
+        verified = key in old and old[key]["description"].startswith("[FW 14.10] ")
+        if source.get("hold") is True:
+            if verified:
+                entries.append(old[key])
+            print(f"{key}: held")
             continue
         try:
             response = fetch_releases(source["repo"], preview=bool(source.get("allow_preview") or source["update_policy"] == "auto"), pinned_tag=source.get("pinned_tag"))
-            entry = choose_entry(source, select_release(source, response), old.get(key))
+            entry = choose_entry(source, select_release(source, response), old.get(key, baseline.get(key)))
             entries.append(entry)
             print(f"{key}: {entry['version']}")
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            print(f"::warning::{key}: {type(exc).__name__}; retaining prior catalogue entry",
+            print(f"::warning::{key}: {type(exc).__name__}; no new release selected",
                   file=sys.stderr)
-            if key in old:
+            if verified:
                 entries.append(old[key])
             else:
-                missing.append(key)
-    if missing:
-        raise SystemExit("No last-known-good entry for: " + ", ".join(missing))
+                print(f"{key}: waiting for a qualifying release")
+    if not entries:
+        raise SystemExit("No qualifying releases. Retaining previous catalogue and console config together.")
     write_text(CATALOG, json.dumps({"name": "PS5 PayloadHub", "icons_url": "icons.json", "payloads": entries},
                                   indent=2, ensure_ascii=False) + "\n")
-    allowed = " ".join(s["id"] for s in sources if s["update_policy"] == "auto")
-    write_text(UPDATER_CONFIG, "# Copy to /data/ps5-plmgr-autoupdate/config.txt after first run.\n"
-               "# Only these explicitly approved utilities receive unattended updates.\n"
+    allowed = " ".join(s["id"] for s in sources if s["update_policy"] == "auto" and s["id"] != "ps5-payload-manager")
+    write_text(UPDATER_CONFIG, "# Installed catalogue IDs only. Payload Manager handles its own updates.\n"
                "mode = only\nonly = " + allowed + "\n")
 
 if __name__ == "__main__":

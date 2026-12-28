@@ -5,9 +5,8 @@
     "repo": "Pharaoh2k/kstuff-ng-p2k",
     "asset_pattern": "kstuff-ng-p2k-[0-9]+(?:\\.[0-9]+)+\\.elf",
     "category": "Core",
-    "update_policy": "manual",
-    "description": "Unified build; verify 14.10 compatibility and never load alongside another kstuff.",
-    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42|1\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+    "update_policy": "auto",
+    "description": "Unified build; verify 14.10 compatibility and never load alongside another kstuff."
   },
   {
     "id": "kstuff-ng-14xx",
@@ -15,9 +14,8 @@
     "repo": "EchoStretch/kstuff-ng",
     "asset_pattern": "kstuff-14xx\\.elf",
     "category": "Core",
-    "update_policy": "manual",
-    "description": "14.xx asset only. Alternative to Pharaoh2k; never load both.",
-    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+    "update_policy": "auto",
+    "description": "14.xx asset only. Alternative to Pharaoh2k; never load both."
   },
   {
     "id": "ps5debug-ng",
@@ -25,7 +23,7 @@
     "repo": "Pharaoh2k/ps5debug-NG",
     "asset_pattern": "ps5debug-NG_v[0-9]+(?:\\.[0-9]+)+\\.elf",
     "category": "Debugging",
-    "update_policy": "manual",
+    "update_policy": "auto",
     "description": "Remote debugger for supported tools; load on demand."
   },
   {
@@ -61,7 +59,7 @@
     "repo": "itsPLK/ps5-payload-manager",
     "asset_pattern": "pldmgr_v[0-9]+(?:\\.[0-9]+)+\\.elf",
     "category": "Utilities",
-    "update_policy": "manual",
+    "update_policy": "auto",
     "description": "Official Payload Manager; update through the app."
   },
   {
@@ -70,9 +68,8 @@
     "repo": "ItsJokerZz/nexHEN",
     "asset_pattern": "nexHEN-PS5\\.elf",
     "category": "Core",
-    "update_policy": "manual",
-    "description": "PS5-specific build; confirm firmware compatibility before use.",
-    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+    "update_policy": "auto",
+    "description": "PS5-specific build; confirm firmware compatibility before use."
   },
   {
     "id": "vicefx",
@@ -80,7 +77,7 @@
     "repo": "windystrife/ps5-vicefx",
     "asset_pattern": "ps5-vicefx-[0-9]+(?:\\.[0-9]+)+\\.elf",
     "category": "Game tools",
-    "update_policy": "manual",
+    "update_policy": "auto",
     "description": "Only for supported game versions; known 14.10 frame-generation crash risk. Check release notes.",
     "notes_pattern": "01\\.003\\.001"
   },
@@ -90,7 +87,7 @@
     "repo": "HSgod/ViceTuner",
     "asset_pattern": "ViceTuner_v[0-9]+(?:\\.[0-9]+)+\\.elf",
     "category": "Game tools",
-    "update_policy": "manual",
+    "update_policy": "auto",
     "description": "Review game version and firmware support before loading; avoid overlapping patches."
   },
   {
@@ -99,19 +96,17 @@
     "repo": "eymenhuda/elnino-autoloader",
     "asset_pattern": "eymenhuda-elninoautoloader\\.elf",
     "category": "Autoloaders",
-    "update_policy": "manual",
-    "description": "Offline 14.xx WebKit autoloader installer. Review release notes; run only when updating the autoloader, not at every boot.",
-    "notes_pattern": "14\\.10|14\\.00\\s*(?:-|–|—|to)\\s*14\\.42"
+    "update_policy": "auto",
+    "description": "Offline 14.xx WebKit autoloader installer. Review release notes; run only when updating the autoloader, not at every boot."
   },
   {
     "id": "shadowmountplus",
-    "name": "ShadowMountPlus (Preview)",
+    "name": "ShadowMountPlus",
     "repo": "drakmor/ShadowMountPlus",
     "asset_pattern": "shadowmountplus\\.elf",
     "category": "Utilities",
-    "update_policy": "manual",
-    "allow_preview": true,
-    "description": "Opt-in beta/preview ELF channel. Mount manager; verify firmware and compatibility before use."
+    "update_policy": "auto",
+    "description": "Stable standalone ELF for firmware 14.10."
   },
   {
     "id": "garlic-savemgr",
@@ -119,7 +114,7 @@
     "repo": "earthonion/garlic-savemgr",
     "asset_pattern": "garlic-savemgr\\.elf",
     "category": "Utilities",
-    "update_policy": "manual",
+    "update_policy": "auto",
     "description": "Save management utility. Back up saves and check firmware compatibility before updating."
   },
   {

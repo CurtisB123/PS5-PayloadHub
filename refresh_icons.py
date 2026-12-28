@@ -43,15 +43,15 @@ PNG_FILES = {
 
 
 def upstream_png(repo, path):
-    url = f"https://raw.githubusercontent.com/{repo}/HEAD/{path}"
+    url = f"https://raw.githubusercontent.com/{repo}/main/{path}"
     with urlopen(Request(url, headers={"User-Agent": "PS5-PayloadHub"}), timeout=20) as response:
         data = response.read(2097153)
     if len(data) > 2097152 or len(data) < 33 or not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("Invalid PNG or over 2 MiB")
-    if any(not 0 < int.from_bytes(data[n:n+4], "big") <= 2048 for n in (16, 20)):
+    if any(not 0 < int.from_bytes(data[n:n+4], "big") <= 4096 for n in (16, 20)):
         raise ValueError("Invalid dimensions")
     result = subprocess.run(
-        ["java", "-Djava.awt.headless=true", "-Xmx128m", str(ROOT / "IconThumbnail.java")],
+        ["java", "-Djava.awt.headless=true", "-Xmx256m", str(ROOT / "IconThumbnail.java")],
         input=data, stdout=subprocess.PIPE, check=True, timeout=20)
     value = "data:image/png;base64," + base64.b64encode(result.stdout).decode("ascii")
     if not valid_png_icon(value):

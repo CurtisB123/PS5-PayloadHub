@@ -8,6 +8,14 @@ from refresh_icons import valid_png_icon
 ROOT = Path(__file__).resolve().parent
 
 class CatalogueTests(unittest.TestCase):
+    def test_openleonida_channel(self):
+        from generate import version
+        source = next(s for s in self.sources if s["id"] == "openleonida")
+        self.assertEqual(version(source, "v0.6.2-menu"), (0, 6, 2))
+        for tag in ("v0.6.3", "v0.6.3-beta-menu"):
+            with self.assertRaises(ValueError):
+                version(source, tag)
+
     def test_stable_firmware_selection(self):
         source = next(s for s in self.sources if s["id"] == "ftpsrv")
         asset = dict(self.release["assets"][0], name="ftpsrv-ps5.elf",

@@ -105,6 +105,8 @@ def version(source, tag):
 
     prefix = r"elnino-" if source["id"] == "elnino-autoloader" else ""
     suffix = r"(?:-p2k\.\d+)?" if source["id"] == "kstuff-ng-p2k" else ""
+    if source["id"] == "openleonida":
+        suffix = "-menu"  # Unsuffixed releases are for developers.
     if not re.fullmatch(prefix + r"v?\d+(?:\.\d+)*" + suffix, tag, re.I):
         raise ValueError("Expected stable version")
     return tuple(map(int, re.findall(r"\d+", tag.lower().replace("p2k", ""))))

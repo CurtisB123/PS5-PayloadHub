@@ -165,5 +165,14 @@
     "category": "Game tools",
     "update_policy": "auto",
     "description": "On-demand mod for your own unmodified RDR2 1.32. FW 14.10 unconfirmed. Do not combine with other patches."
+  },
+  {
+    "id": "openleonida",
+    "name": "OpenLeonidaMenu",
+    "repo": "jamesst20/OpenLeonidaMenu",
+    "asset_pattern": "OpenLeonidaMenu-v[0-9]+(?:\\.[0-9]+)+-[a-fA-F0-9]+\\.elf",
+    "category": "Game tools",
+    "update_policy": "auto",
+    "description": "GTA VI story mode only. R3 + D-pad Right. Back up saves. FW 14.10 unconfirmed."
   }
 ]

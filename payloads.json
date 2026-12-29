@@ -256,6 +256,21 @@
       "source": "https://github.com/theghostonline1/RDR2-PS5-PORT",
       "details_url": "https://github.com/theghostonline1/RDR2-PS5-PORT#readme",
       "icon_key": "rdr2-ps5-port"
+    },
+    {
+      "id": "openleonida",
+      "name": "OpenLeonidaMenu",
+      "filename": "OpenLeonidaMenu-v0.6.2-ffcf874b.elf",
+      "url": "https://github.com/jamesst20/OpenLeonidaMenu/releases/download/v0.6.2-menu/OpenLeonidaMenu-v0.6.2-ffcf874b.elf",
+      "description": "[Target 14.10] GTA VI story mode only. R3 + D-pad Right. Back up saves. FW 14.10 unconfirmed.",
+      "version": "v0.6.2-menu",
+      "last_update": "2026-12-29",
+      "category": "Game tools",
+      "checksum": "357cb1a964edb423fe504bbe0de6fd7b391506ffc7018db7354d08a0a2c57ed7",
+      "author": "jamesst20",
+      "source": "https://github.com/jamesst20/OpenLeonidaMenu",
+      "details_url": "https://github.com/jamesst20/OpenLeonidaMenu#readme",
+      "icon_key": "openleonida"
     }
   ]
 }

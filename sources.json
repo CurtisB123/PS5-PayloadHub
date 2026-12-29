@@ -140,15 +140,6 @@
     "description": "PS5 Dump Forge web interface for package conversion and installation. Launch on demand."
   },
   {
-    "id": "gtm-1003",
-    "name": "GrandTheftMenu (GTA VI 01.003.001)",
-    "repo": "APOTHEKKER/GrandTheftMenu",
-    "asset_pattern": "^GTM_1003_Loader\\.elf$",
-    "category": "Game tools",
-    "update_policy": "auto",
-    "description": "Standalone loader without ViceTuner. Launch before GTA VI, offline story mode only. Experimental, FW 14.10 unconfirmed. Back up saves."
-  },
-  {
     "id": "ps5cleanup",
     "name": "PS5 Cleanup",
     "repo": "xXBneutzerNameXx/PS5-Cleanup",

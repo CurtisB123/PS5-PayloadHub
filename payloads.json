@@ -213,21 +213,6 @@
       "icon_key": "ps5-dump-forge"
     },
     {
-      "id": "gtm-1003",
-      "name": "GrandTheftMenu (GTA VI 01.003.001)",
-      "filename": "GTM_1003_Loader.elf",
-      "url": "https://github.com/APOTHEKKER/GrandTheftMenu/releases/download/v1.0.5/GTM_1003_Loader.elf",
-      "description": "[Target 14.10] Standalone loader without ViceTuner. Launch before GTA VI, offline story mode only. Experimental, FW 14.10 unconfirmed. Back up saves.",
-      "version": "v1.0.5",
-      "last_update": "2026-12-29",
-      "category": "Game tools",
-      "checksum": "31846ef40f6179e4ac17047949cd50acc5e8685425fbd212ca3fd2154f84f5b2",
-      "author": "APOTHEKKER",
-      "source": "https://github.com/APOTHEKKER/GrandTheftMenu",
-      "details_url": "https://github.com/APOTHEKKER/GrandTheftMenu#readme",
-      "icon_key": "gtm-1003"
-    },
-    {
       "id": "ps5cleanup",
       "name": "PS5 Cleanup",
       "filename": "ps5cleanup_v1.9.elf",

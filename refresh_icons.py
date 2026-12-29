@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parent
 UPSTREAM = [
     ("xXBneutzerNameXx/PS5-Cleanup", "icons.json", "e3f302ebbe55d69beec9bbd9adc161cfe23ebd5d271b2b1ebf2d23ea98bef30b", ("ps5cleanup",)),
     ("HSgod/ViceTuner", "icons.json", "vicetuner", ("vicetuner",)),
-    ("windystrife/ps5-vicefx", "icons.json", "ps5-mvfg-fsr4", ("vicefx", "vicefx-14xx-test1")),
 ]
 
 def valid_png_icon(value):

@@ -10,6 +10,7 @@ from generate import write_text
 
 ROOT = Path(__file__).resolve().parent
 UPSTREAM = [
+    ("xXBneutzerNameXx/PS5-Cleanup", "icons.json", "e3f302ebbe55d69beec9bbd9adc161cfe23ebd5d271b2b1ebf2d23ea98bef30b", ("ps5cleanup",)),
     ("HSgod/ViceTuner", "icons.json", "vicetuner", ("vicetuner",)),
     ("windystrife/ps5-vicefx", "icons.json", "ps5-mvfg-fsr4", ("vicefx", "vicefx-14xx-test1")),
 ]
@@ -25,6 +26,17 @@ def valid_png_icon(value):
     except ValueError:
         return False
     return data.startswith(b"\x89PNG\r\n\x1a\n") and data[12:16] == b"IHDR"
+
+def valid_cleanup_icon(value):
+    prefix = "data:image/jpeg;base64,"
+    if not isinstance(value, str) or not value.startswith(prefix) or len(value) > 12288:
+        return False
+    try:
+        data = base64.b64decode(value[len(prefix):], validate=True)
+    except ValueError:
+        return False
+    return data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9")
+
 
 def fetch_icons(repo, path):
     headers = {"Accept": "application/vnd.github.raw+json", "User-Agent": "PS5-PayloadHub"}
@@ -76,8 +88,8 @@ def main():
     for repo, path, upstream_id, local_ids in UPSTREAM:
         try:
             value = fetch_icons(repo, path)[upstream_id]
-            if not valid_png_icon(value):
-                raise ValueError("Invalid or oversized PNG")
+            if not valid_png_icon(value) and not (local_ids == ("ps5cleanup",) and valid_cleanup_icon(value)):
+                raise ValueError("Invalid or oversized icon")
             for local_id in local_ids:
                 icons[local_id] = value
             print(f"Refreshed icons: {repo}")

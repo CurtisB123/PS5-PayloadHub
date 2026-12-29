@@ -110,12 +110,26 @@ class CatalogueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_entry(source, dict(release, prerelease=True))
 
+    def test_on_demand_releases(self):
+        for key, filename in [("ps5cleanup", "ps5cleanup_v1.9.elf"), ("rdr2-ps5-port", "rdr2-ps5-port.elf")]:
+            source = next(s for s in self.sources if s["id"] == key)
+            asset = dict(self.release["assets"][0], name=filename,
+                         browser_download_url=f"https://github.com/{source['repo']}/releases/download/v1.9/{filename}")
+            archive = dict(asset, name="launcher.zip")
+            release = dict(self.release, tag_name="v1.9", assets=[asset, archive])
+            self.assertEqual(build_entry(source, release)["filename"], filename)
+            for change in [dict(prerelease=True), dict(assets=[archive]), dict(tag_name="v1.9beta1")]:
+                with self.assertRaises(ValueError):
+                    build_entry(source, dict(release, **change))
+
     def test_icon_catalogue(self):
         icons = json.loads((ROOT / "icons.json").read_text())["icons"]
         self.assertEqual(set(icons), {item["id"] for item in self.sources})
         for entry in self.seed:
             self.assertEqual(entry["icon_key"], entry["id"])
             self.assertLessEqual(len(icons[entry["id"]].encode()), 12288)
+        from refresh_icons import valid_cleanup_icon
+        self.assertTrue(valid_cleanup_icon(icons["ps5cleanup"]) or valid_png_icon(icons["ps5cleanup"]))
         self.assertTrue(valid_png_icon(icons["vicetuner"]))
         self.assertFalse(valid_png_icon("data:image/png;base64,broken"))
         self.assertFalse(valid_png_icon("https://example.org/icon.png"))

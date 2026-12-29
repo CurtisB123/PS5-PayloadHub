@@ -147,5 +147,23 @@
     "category": "Game tools",
     "update_policy": "auto",
     "description": "Standalone loader without ViceTuner. Launch before GTA VI, offline story mode only. Experimental, FW 14.10 unconfirmed. Back up saves."
+  },
+  {
+    "id": "ps5cleanup",
+    "name": "PS5 Cleanup",
+    "repo": "xXBneutzerNameXx/PS5-Cleanup",
+    "asset_pattern": "ps5cleanup_v[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Utilities",
+    "update_policy": "auto",
+    "description": "On demand only. v1.9 on FW 14.10: untested inspection and limited backup only. No deletion, restore or uninstall."
+  },
+  {
+    "id": "rdr2-ps5-port",
+    "name": "RDR2 PS5 Port (mod)",
+    "repo": "theghostonline1/RDR2-PS5-PORT",
+    "asset_pattern": "rdr2-ps5-port\\.elf",
+    "category": "Game tools",
+    "update_policy": "auto",
+    "description": "On-demand mod for your own unmodified RDR2 1.32. FW 14.10 unconfirmed. Do not combine with other patches."
   }
 ]

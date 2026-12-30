@@ -46,6 +46,7 @@ def fetch_icons(repo, path):
         return json.loads(response.read(4 * 1024 * 1024))["icons"]
 
 PNG_FILES = {
+    "prosperodrop": "assets/launcher/icon0.png",
     "shadowmountplus": "smp_icon.png",
     "ps5-dump-forge": "ps5/icon0.png",
     "ps5-payload-manager": "assets/icon0.png",

@@ -143,5 +143,14 @@
     "category": "Game tools",
     "update_policy": "auto",
     "description": "GTA VI story mode only. R3 + D-pad Right. Back up saves. FW 14.10 unconfirmed."
+  },
+  {
+    "id": "prosperodrop",
+    "name": "ProsperoDrop PS5",
+    "repo": "G8Faelz/ProsperoDrop",
+    "asset_pattern": "ProsperoDrop-PS5-v[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Utilities",
+    "update_policy": "auto",
+    "description": "Download manager with TorBox and archive extraction. Launch on demand. Web dashboard on port 8135."
   }
 ]

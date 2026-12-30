@@ -8,6 +8,18 @@ from refresh_icons import valid_png_icon
 ROOT = Path(__file__).resolve().parent
 
 class CatalogueTests(unittest.TestCase):
+    def test_prosperodrop_stable_ps5_only(self):
+        source = next(s for s in self.sources if s["id"] == "prosperodrop")
+        name = "ProsperoDrop-PS5-v2.2.6.elf"
+        asset = dict(self.release["assets"][0], name=name,
+                     browser_download_url=f"https://github.com/G8Faelz/ProsperoDrop/releases/download/v2.2.6/{name}")
+        good = dict(self.release, tag_name="v2.2.6", assets=[asset])
+        self.assertEqual(build_entry(source, good)["filename"], name)
+        for change in (dict(prerelease=True), dict(tag_name="v2.2.7-beta.1"),
+                       dict(assets=[dict(asset, name=name.replace("PS5", "PS4"))])):
+            with self.assertRaises(ValueError):
+                build_entry(source, dict(good, **change))
+
     def test_openleonida_channel(self):
         from generate import version
         source = next(s for s in self.sources if s["id"] == "openleonida")

@@ -171,12 +171,12 @@
       "id": "garlic-savemgr",
       "name": "Garlic SaveMgr",
       "filename": "garlic-savemgr.elf",
-      "url": "https://github.com/earthonion/garlic-savemgr/releases/download/v2.0.15/garlic-savemgr.elf",
+      "url": "https://github.com/earthonion/garlic-savemgr/releases/download/v2.0.16/garlic-savemgr.elf",
       "description": "[Target 14.10] Save management utility. Back up saves and check firmware compatibility before updating.",
-      "version": "v2.0.15",
+      "version": "v2.0.16",
       "last_update": "2026-12-30",
       "category": "Utilities",
-      "checksum": "a08179a12313d8ef41c4fe9473946f164128d8ffd6297dbcb071569e42a3af01",
+      "checksum": "de64d5e7fca2d226114f93bde49c82c81d44f5457fa943c449943ed86ced3c24",
       "author": "earthonion",
       "source": "https://github.com/earthonion/garlic-savemgr",
       "details_url": "https://github.com/earthonion/garlic-savemgr#readme",
@@ -256,6 +256,21 @@
       "source": "https://github.com/G8Faelz/ProsperoDrop",
       "details_url": "https://github.com/G8Faelz/ProsperoDrop#readme",
       "icon_key": "prosperodrop"
+    },
+    {
+      "id": "debrid-manager",
+      "name": "Debrid Manager",
+      "filename": "debrid-manager.elf",
+      "url": "https://github.com/johninnl-mirror/debrid-manager/releases/download/v2.5.1/debrid-manager.elf",
+      "description": "[Target 14.10] Optional background service for TorBox, Real-Debrid, Premiumize and AllDebrid. Launch on demand. Update the dashboard app separately.",
+      "version": "v2.5.1",
+      "last_update": "2026-12-29",
+      "category": "Utilities",
+      "checksum": "e6ab7597c2bfa21088f123cbcabeb626a62bdb9d405ed04b0b78f85c765a00c0",
+      "author": "johninnl-mirror",
+      "source": "https://github.com/johninnl-mirror/debrid-manager",
+      "details_url": "https://github.com/johninnl-mirror/debrid-manager#readme",
+      "icon_key": "debrid-manager"
     }
   ]
 }

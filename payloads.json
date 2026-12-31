@@ -202,7 +202,7 @@
       "name": "PS5 Cleanup",
       "filename": "ps5cleanup_v2.0.elf",
       "url": "https://github.com/xXBneutzerNameXx/PS5-Cleanup/releases/download/v2.0/ps5cleanup_v2.0.elf",
-      "description": "[Target 14.10] On demand only. v1.9 on FW 14.10: untested inspection and limited backup only. No deletion, restore or uninstall.",
+      "description": "[Target 14.10] On demand only. v2.0 supports scanning, deletion, backup and restore on 14.00–14.42 with Kstuff. Back up important saves separately.",
       "version": "v2.0",
       "last_update": "2026-12-31",
       "category": "Utilities",

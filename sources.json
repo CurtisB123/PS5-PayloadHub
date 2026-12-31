@@ -152,5 +152,14 @@
     "category": "Utilities",
     "update_policy": "auto",
     "description": "Download manager with TorBox and archive extraction. Launch on demand. Web dashboard on port 8135."
+  },
+  {
+    "id": "debrid-manager",
+    "name": "Debrid Manager",
+    "repo": "johninnl-mirror/debrid-manager",
+    "asset_pattern": "debrid-manager\\.elf",
+    "category": "Utilities",
+    "update_policy": "auto",
+    "description": "Optional background service for TorBox, Real-Debrid, Premiumize and AllDebrid. Launch on demand. Update the dashboard app separately."
   }
 ]

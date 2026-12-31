@@ -27,7 +27,7 @@ Install a payload through the catalogue once to associate it with a stable ID an
 | ViceTuner | [HSgod/ViceTuner](https://github.com/HSgod/ViceTuner) | Automatic when eligible |
 | ElNino WebKit Autoloader (Installer) | [eymenhuda/elnino-autoloader](https://github.com/eymenhuda/elnino-autoloader) | Automatic when eligible |
 | ShadowMountPlus | [drakmor/ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) | Automatic stable and numbered beta releases |
-| PS5 Cleanup | [da_Chris86](https://github.com/xXBneutzerNameXx/PS5-Cleanup) | Stable ELF, on demand. v1.9 has limited backup and inspection only on 14.10. |
+| PS5 Cleanup | [da_Chris86](https://github.com/xXBneutzerNameXx/PS5-Cleanup) | Stable ELF, on demand. [v2.0](https://github.com/xXBneutzerNameXx/PS5-Cleanup/releases/tag/v2.0) supports scanning, deletion, backup and restore on 14.00–14.42 with Kstuff. The developer tested 14.23 and 14.42 on PS5 Pro. Keep a separate backup of important saves. |
 | OpenLeonidaMenu | [jamesst20](https://github.com/jamesst20/OpenLeonidaMenu) | Automatic stable full menu releases only. R3 + D-pad Right in GTA VI story mode. |
 | RDR2 PS5 Port (mod) | [theghostonline1](https://github.com/theghostonline1/RDR2-PS5-PORT) | Stable standalone ELF. Requires your own plain 1.32 game. Untested on 14.10. |
 | PS5 Dump Forge | [quer3q/ps5-dump-forge](https://github.com/quer3q/ps5-dump-forge) | Automatic stable PS5 ELF |

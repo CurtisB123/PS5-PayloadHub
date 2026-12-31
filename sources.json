@@ -161,5 +161,14 @@
     "category": "Utilities",
     "update_policy": "auto",
     "description": "Optional background service for TorBox, Real-Debrid, Premiumize and AllDebrid. Launch on demand. Update the dashboard app separately."
+  },
+  {
+    "id": "patchdl",
+    "name": "PatchDL",
+    "repo": "knutwurst/ps5-patchdl",
+    "asset_pattern": "patchdl_[0-9]+(?:\\.[0-9]+)+\\.elf",
+    "category": "Utilities",
+    "update_policy": "auto",
+    "description": "On-demand browser controls for official PS4 and PS5 game updates. Back up saves before downgrading."
   }
 ]

@@ -8,6 +8,18 @@ from refresh_icons import valid_png_icon
 ROOT = Path(__file__).resolve().parent
 
 class CatalogueTests(unittest.TestCase):
+    def test_patchdl_stable_only(self):
+        source = next(s for s in self.sources if s["id"] == "patchdl")
+        self.assertEqual(source["update_policy"], "auto")
+        asset = dict(self.release["assets"][0], name="patchdl_0.3.20.elf",
+                     browser_download_url="https://github.com/knutwurst/ps5-patchdl/releases/download/v0.3.20/patchdl_0.3.20.elf")
+        release = dict(self.release, tag_name="v0.3.20", assets=[asset])
+        self.assertEqual(build_entry(source, release)["icon_key"], "patchdl")
+        for change in (dict(prerelease=True), dict(assets=[dict(asset, name="other.elf")]),
+                       dict(tag_name="v0.3.21-beta"), dict(assets=[dict(asset, digest=None)])):
+            with self.assertRaises(ValueError):
+                build_entry(source, dict(release, **change))
+
     def test_debrid_service_only(self):
         source = next(s for s in self.sources if s["id"] == "debrid-manager")
         asset = dict(self.release["assets"][0], name="debrid-manager.elf",

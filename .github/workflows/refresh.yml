@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths:
+      - IconThumbnail.java
       - sources.json
       - generate.py
       - refresh_icons.py
@@ -25,22 +26,47 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Validate catalogue generator
-        run: python3 -m unittest -v test_generate
-      - name: Refresh from original GitHub releases
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Validate, refresh and publish catalogue
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GH_REFRESH_TOKEN: ${{ github.token }}
         run: |
-          python3 generate.py
-          python3 refresh_icons.py
-      - name: Commit catalogue changes
-        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add payloads.json icons.json updater-config.txt
-          if git diff --cached --quiet; then
-            echo "No catalogue changes."
-          else
+          token="$GH_REFRESH_TOKEN"
+          unset GH_REFRESH_TOKEN
+          for attempt in 1 2 3 4; do
+            if (( attempt > 1 )); then
+              sleep $((5 * (attempt - 1)))
+              if ! git fetch --no-tags --depth=1 origin refs/heads/main; then
+                echo "::warning::Could not fetch main on attempt $attempt."
+                continue
+              fi
+              # The previous attempt committed only generated files on this runner.
+              git switch --detach FETCH_HEAD
+            fi
+
+            echo "Refresh attempt $attempt at $(git rev-parse --short HEAD)"
+            python3 -m unittest -v test_generate
+            GITHUB_TOKEN="$token" python3 generate.py
+            GITHUB_TOKEN="$token" python3 refresh_icons.py
+            git add -- payloads.json icons.json updater-config.txt
+            if git diff --cached --quiet; then
+              echo "Catalogue already current."
+              exit 0
+            fi
+
+            # Validate the generated files too, before publishing them together.
+            python3 -m unittest -v test_generate
             git commit -m "Refresh payload catalogue"
-            git push
-          fi
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            echo "::warning::Push failed on attempt $attempt. Only a fast-forward push is allowed."
+          done
+          echo "::error::Could not publish the catalogue after four attempts. Check Git errors above."
+          exit 1

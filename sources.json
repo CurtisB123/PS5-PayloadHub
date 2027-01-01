@@ -156,7 +156,7 @@
   {
     "id": "debrid-manager",
     "name": "Debrid Manager",
-    "repo": "johninnl-mirror/debrid-manager",
+    "repo": "JohninNL1/Debrid-Manager",
     "asset_pattern": "debrid-manager\\.elf",
     "category": "Utilities",
     "update_policy": "auto",

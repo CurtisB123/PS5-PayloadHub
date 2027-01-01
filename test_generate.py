@@ -23,9 +23,9 @@ class CatalogueTests(unittest.TestCase):
     def test_debrid_service_only(self):
         source = next(s for s in self.sources if s["id"] == "debrid-manager")
         asset = dict(self.release["assets"][0], name="debrid-manager.elf",
-                     browser_download_url="https://github.com/johninnl-mirror/debrid-manager/releases/download/v2.5.1/debrid-manager.elf")
+                     browser_download_url="https://github.com/JohninNL1/Debrid-Manager/releases/download/v2.5.2/debrid-manager.elf")
         app = dict(asset, name="PPSA83626.zip")
-        release = dict(self.release, tag_name="v2.5.1", assets=[app, asset])
+        release = dict(self.release, tag_name="v2.5.2", assets=[app, asset])
         self.assertEqual(build_entry(source, release)["filename"], asset["name"])
         for change in (dict(prerelease=True), dict(assets=[app]), dict(tag_name="v2.6.0-beta")):
             with self.assertRaises(ValueError):

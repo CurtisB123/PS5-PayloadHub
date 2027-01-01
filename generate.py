@@ -4,7 +4,7 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import quote
@@ -170,14 +170,43 @@ def select_release(source, response):
         except (ValueError, KeyError, TypeError) as exc:
             if beta_channel(source):
                 names = [a.get("name") for a in release.get("assets", []) if isinstance(a, dict)]
-                print(f"ShadowMountPlus {release.get('tag_name')!r}: {exc!r}, assets={names!r}")
+                tag = release.get("tag_name")
+                if (not release.get("draft") and isinstance(tag, str)
+                        and re.fullmatch(r"[A-Za-z0-9_.-]+", tag)
+                        and names == [f"ShadowMountPlus_{tag}.zip"]):
+                    print(f"::warning::ShadowMountPlus {tag} is ZIP-only. "
+                          f"No standalone ELF for Payload Manager. Review "
+                          f"https://github.com/drakmor/ShadowMountPlus/releases/tag/{tag}")
+                print(f"ShadowMountPlus {tag!r}: {exc!r}, assets={names!r}")
             continue
     raise ValueError("No eligible ELF in recent releases")
 
+def shadow_display_version(release):
+    # Payload Manager compares numeric tokens before dates. Upstream's
+    # 1.17beta13b sorts above 1.7beta14a despite being published earlier.
+    published = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
+    if published.tzinfo is None:
+        raise ValueError("Missing release timezone")
+    stamp = published.astimezone(timezone.utc).strftime("%Y%m%d.%H%M%S")
+    return stamp + "-" + release["tag_name"]
+
+
 def choose_entry(source, release, existing):
     entry = build_entry(source, release)
+    if beta_channel(source):
+        prior = existing["version"] if existing else ""
+        stamp, _, previous_tag = prior.partition("-")
+        dated = bool(re.fullmatch(r"\d{8}\.\d{6}", stamp))
+        if not dated:
+            previous_tag = prior
+        tag = entry["version"]
+        if previous_tag and version(source, tag) < version(source, previous_tag):
+            raise ValueError("Refusing version downgrade")
+        entry["version"] = prior if tag == previous_tag else shadow_display_version(release)
+        if dated and entry["version"][:15] < stamp:
+            raise ValueError("Refusing an older ShadowMountPlus release")
     if existing:
-        if source.get("update_policy") == "auto":
+        if source.get("update_policy") == "auto" and not beta_channel(source):
             if version(source, entry["version"]) < version(source, existing["version"]):
                 raise ValueError("Refusing version downgrade")
         if entry["last_update"] < existing["last_update"]:

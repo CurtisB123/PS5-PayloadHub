@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
-from generate import build_entry, choose_entry, select_release, validate_sources
+from generate import beta_channel, build_entry, choose_entry, select_release, validate_sources
 from refresh_icons import valid_png_icon
 
 ROOT = Path(__file__).resolve().parent
@@ -129,15 +129,32 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(version({"id": "kstuff-ng-p2k"}, "v1.06-p2k.1"), (1, 6, 1))
         self.assertEqual(version({"id": "elnino-autoloader"}, "elnino-v1.0.7"), (1, 0, 7))
 
+    def test_only_shadowmount_can_accept_beta(self):
+        sources = json.loads(Path(__file__).with_name("sources.json").read_text())
+        validate_sources(sources)
+        self.assertEqual([s["id"] for s in sources if beta_channel(s)], ["shadowmountplus"])
+        for source in sources:
+            if beta_channel(source):
+                continue
+            with self.subTest(source=source["id"]):
+                with self.assertRaises(ValueError):
+                    validate_sources([dict(source, allow_beta=True)])
+                with self.assertRaisesRegex(ValueError, "channel"):
+                    build_entry(source, {"tag_name": "v1.9beta2", "prerelease": True})
+
     def test_shadow_transition(self):
         source = next(s for s in self.sources if s["id"] == "shadowmountplus")
         asset = dict(self.release["assets"][0], name="shadowmountplus.elf",
                      browser_download_url="https://github.com/" + source["repo"] + "/releases/download/1.17/shadowmountplus.elf")
         release = dict(self.release, assets=[asset], tag_name="1.17", body="Supported FW: 1.00-14.42")
-        self.assertEqual(choose_entry(source, release, {"version": "1.17beta13b", "last_update": "2026-12-01"})["version"], "1.17")
+        self.assertEqual(choose_entry(source, release, {"version": "1.17beta13b", "last_update": "2026-12-01"})["version"], "20261228.000000-1.17")
         beta = dict(release, tag_name="1.7beta14a", prerelease=True, name="ShadowMountPlus 1.7beta14a")
         prior = dict(build_entry(source, dict(beta, tag_name="1.17beta13b")))
-        self.assertEqual(choose_entry(source, beta, prior)["version"], "1.7beta14a")
+        updated = choose_entry(source, beta, prior)
+        self.assertEqual(updated["version"], "20261228.000000-1.7beta14a")
+        self.assertEqual(choose_entry(source, beta, updated), updated)
+        with self.assertRaisesRegex(ValueError, "downgrade"):
+            choose_entry(source, dict(beta, tag_name="1.17beta13b"), updated)
         with self.assertRaises(ValueError):
             validate_sources([dict(self.echo, allow_beta=True)])
         for change in [dict(tag_name="1.18alpha1"), dict(prerelease=True), dict(name="nightly"), dict(body="Supported FW: 14.11-14.42")]:
